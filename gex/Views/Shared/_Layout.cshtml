@@ -104,9 +104,6 @@
                 <div class="collapse navbar-collapse" id="navbar">
                     <ul class="navbar-nav w-100">
                         <li class="nav-item">
-                            <a class="nav-link" href="/">Home page</a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link" href="/recent">Recent matches</a>
                         </li>
                         <li class="nav-item">
@@ -149,10 +146,19 @@
                                 </span>
                             </li>
                         }
+                    </ul>
 
+                    <div class="input-group me-3" style="max-width: 400px">
+                        <input id="search-input" class="form-control" type="search" placeholder="User search..." />
+                        <button id="search-button" class="btn btn-outline-primary" type="button">
+                            <span class="ph ph-magnifying-glass"></span>
+                        </button>
+                    </div>
+
+                    <ul class="navbar-nav">
                         @if (acc != null) {
-                            <li class="ms-auto nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <li class="nav-item dropdown border rounded border-secondary">
+                                <a class="nav-link dropdown-toggle btn btn-primary-secondary" href="#" role="button" data-bs-toggle="dropdown">
                                     @acc.Name
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
@@ -162,8 +168,8 @@
                                 </ul>
                             </li>
                         } else {
-                            <li class="ms-auto nav-item">
-                                <a id="login-button-anchor" class="nav-link" href="/login">
+                            <li class="nav-item border rounded border-secondary">
+                                <a id="login-button-anchor" class="nav-link btn btn-outline-secondary" href="/login">
                                     Login
                                 </a>
                             </li>
@@ -191,6 +197,32 @@
             const loginA = document.getElementById("login-button-anchor");
             if (loginA != null) {
                 loginA.href = `/login?returnUrl=${encodeURI(location.href)}`;
+            }
+
+            const doUserSearch = () => {
+                if (searchInput == null) {
+                    console.warn(`search-button> missing #search-input, cannot perform search`);
+                    return;
+                }
+
+                const url = new URL(location.href);
+                url.pathname = "/users";
+                url.searchParams.set("q", searchInput.value.trim());
+                window.location.href = url;
+            };
+
+            const searchButton = document.getElementById("search-button");
+            const searchInput = document.getElementById("search-input");
+            if (searchButton != null) {
+                searchButton.onclick = () => { doUserSearch(); };
+            }
+
+            if (searchInput != null) {
+                searchInput.onkeyup = (ev) => {
+                    if (ev.code == "Enter") {
+                        doUserSearch();
+                    }
+                };
             }
         });
     </script>

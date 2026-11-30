@@ -175,8 +175,15 @@
             document.title = "Gex / User search";
         },
 
-        beforeMount: function(): void {
-
+        mounted: function(): void {
+            this.$nextTick(() => {
+                const searchParams: URLSearchParams = new URLSearchParams(location.search);
+                const q: string | null = searchParams.get("q");
+                if (q != null && q != "") {
+                    this.searchTerm = q;
+                    this.searchWrapper();
+                }
+            });
         },
 
         methods: {

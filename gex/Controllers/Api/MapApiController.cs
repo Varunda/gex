@@ -456,7 +456,7 @@ namespace gex.Controllers.Api {
             _ = Task.Run(async () => {
                 try {
                     _Logger.LogDebug($"fixing start spot [map={mapFilename}]");
-                    using CancellationTokenSource cts = new(TimeSpan.FromMinutes(5));
+                    using CancellationTokenSource cts = new(TimeSpan.FromMinutes(15));
                     await _PlayerStartSpotMigration.FixMap(map, cts.Token);
                     _Logger.LogInformation($"fixed start spots for map [map={mapFilename}]");
                 } catch (Exception ex) {
