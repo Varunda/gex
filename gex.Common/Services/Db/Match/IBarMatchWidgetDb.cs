@@ -22,21 +22,25 @@ namespace gex.Common.Services.Db.Match {
         /// </summary>
         /// <param name="gameIDs"></param>
         /// <param name="cancel"></param>
-        /// <returns></returns>
         Task<List<BarMatchPlayerWidget>> GetByGameIDs(IEnumerable<string> gameIDs, CancellationToken cancel);
+
+        /// <summary>
+        ///     get the <see cref="BarMatchPlayerWidget"/>s by hash
+        /// </summary>
+        /// <param name="hash">hash to get</param>
+        /// <param name="cancel">cancellation token</param>
+        Task<List<BarMatchPlayerWidget>> GetByHash(string hash, CancellationToken cancel);
 
         /// <summary>
         ///     insert a new <see cref="BarMatchPlayerWidget"/>
         /// </summary>
         /// <param name="widget"></param>
-        /// <returns></returns>
         Task Insert(BarMatchPlayerWidget widget, CancellationToken cancel);
 
         /// <summary>
         ///     delete all <see cref="BarMatchPlayerWidget"/>s by a game
         /// </summary>
         /// <param name="gameID"></param>
-        /// <returns></returns>
         Task DeleteByGameID(string gameID, CancellationToken cancel);
 
     }

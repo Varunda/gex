@@ -201,7 +201,7 @@ namespace gex.Controllers.Api {
                 IncludeCommands = includeCommands,
                 IncludeSelfDCommands = includeSelfDCommands,
                 IncludeStartRegionData = includeStartRegionData,
-                IncludeWidgets = includeWidgets && false,
+                IncludeWidgets = includeWidgets,
             }, (await _CurrentUser.Get(cancel))?.ID, cancel);
 
             if (result.IsOk == false) {
@@ -239,9 +239,6 @@ namespace gex.Controllers.Api {
             } else if (includeWidgets == false) {
                 ret.Widgets = [];
             }
-
-            // 2026-11-17: for now, just collect this data and don't make it public
-            ret.Widgets = [];
 
             // if the user looking at the match is not logged in, don't show the users who prioritized the game
             List<ulong> discordIds = await _ProcessingPriorityDb.GetByGameID(gameID, cancel);

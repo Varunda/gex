@@ -19,6 +19,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.JsonDiffPatch;
 using System.Text.Json.Nodes;
@@ -48,6 +49,7 @@ namespace gex.Services.Util {
         private readonly IBarMatchPlayerWidgetDb _PlayerWidgetDb;
         private readonly BarMatchProcessingRepository _MatchProcessingRepository;
         private readonly BarWidgetEntryRepository _WidgetRepository;
+        private readonly BarWidgetIgnoredHashRepository _IgnoredWidgetRepository;
 
         public BarDemofileResultProcessor(ILogger<BarDemofileResultProcessor> logger,
             BarMatchRepository matchRepository,
@@ -59,7 +61,7 @@ namespace gex.Services.Util {
             StartSpotDataParser startSpotDataParser, IBarMatchPlayerLeftDb playerLeftDb,
             IBarMatchTextPingDb textPingDb, BarMatchTeamRepository teamRepository,
             BarMatchProcessingRepository matchProcessingRepository, IBarMatchPlayerWidgetDb playerWidgetDb,
-            BarWidgetEntryRepository widgetRepository) {
+            BarWidgetEntryRepository widgetRepository, BarWidgetIgnoredHashRepository ignoredWidgetRepository) {
 
             _Logger = logger;
 
@@ -81,6 +83,7 @@ namespace gex.Services.Util {
             _MatchProcessingRepository = matchProcessingRepository;
             _PlayerWidgetDb = playerWidgetDb;
             _WidgetRepository = widgetRepository;
+            _IgnoredWidgetRepository = ignoredWidgetRepository;
         }
 
         public async Task Process(BarMatch match, CancellationToken cancel) {
@@ -233,13 +236,23 @@ namespace gex.Services.Util {
             }
             long insertTextPingMs = stepTimer.ElapsedMilliseconds; stepTimer.Restart();
 
+            List<BarWidgetIgnoredHash> ignoredWidgets = await _IgnoredWidgetRepository.GetAll(cancel);
+
             // widgets
             foreach (BarWidgetEntry widget in match.Widgets) {
+                if (ignoredWidgets.FirstOrDefault(iter => iter.Hash == widget.Hash) != null) {
+                    continue;
+                }
+
                 await _WidgetRepository.Upsert(widget, cancel);
             }
 
             // player widgets
             foreach (BarMatchPlayerWidget widget in match.PlayerWidgets) {
+                if (ignoredWidgets.FirstOrDefault(iter => iter.Hash == widget.Hash) != null) {
+                    continue;
+                }
+
                 await _PlayerWidgetDb.Insert(widget, cancel);
             }
             long insertWidgetsMs = stepTimer.ElapsedMilliseconds; stepTimer.Restart();

@@ -44,6 +44,16 @@ namespace gex.Services.Db.Match {
         }
 
         /// <inheritdoc/>
+        public async Task<List<BarMatchPlayerWidget>> GetByHash(string hash, CancellationToken cancel) {
+            using DbConnection conn = _DbHelper.Connection(Dbs.MAIN);
+            return await conn.QueryListAsync<BarMatchPlayerWidget>(
+                $"SELECT * FROM bar_match_player_widget WHERE hash = @Hash;",
+                new { Hash = hash },
+                cancel
+            );
+        }
+
+        /// <inheritdoc/>
         public async Task Insert(BarMatchPlayerWidget widget, CancellationToken cancel) {
             if (string.IsNullOrWhiteSpace(widget.GameID) == true) {
                 throw new ArgumentException($"{nameof(BarMatchPlayerWidget.GameID)} is missing");

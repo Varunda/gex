@@ -26,6 +26,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 using Microsoft.VisualBasic;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -55,6 +56,7 @@ namespace gex.Controllers.Api {
         private readonly MatchPoolEntryDb _MatchPoolEntryDb;
         private readonly GameOutputStorage _OutputStorage;
         private readonly AppPermissionRepository _PermissionRepository;
+        private readonly BarWidgetIgnoredHashRepository _IgnoredWidgetRepository;
         private readonly ICurrentAccount _CurrentAccount;
 
         public MatchUploadApiController(ILogger<MatchUploadApiController> logger,
@@ -65,7 +67,8 @@ namespace gex.Controllers.Api {
             BarMatchPriorityCalculator priorityCalculator, BaseQueue<HeadlessRunQueueEntry> runQueue,
             ICurrentAccount currentAccount, BaseQueue<ActionLogParseQueueEntry> actionLogParseQueue,
             MatchPoolRepository matchPoolRepository, MatchPoolEntryDb matchPoolEntryDb,
-            GameOutputStorage outputStorage, AppPermissionRepository permissionRepository) {
+            GameOutputStorage outputStorage, AppPermissionRepository permissionRepository,
+            BarWidgetIgnoredHashRepository ignoredWidgetRepository) {
 
             _Logger = logger;
             _MatchRepository = matchRepository;
@@ -84,6 +87,7 @@ namespace gex.Controllers.Api {
             _MatchPoolEntryDb = matchPoolEntryDb;
             _OutputStorage = outputStorage;
             _PermissionRepository = permissionRepository;
+            _IgnoredWidgetRepository = ignoredWidgetRepository;
         }
 
         /// <summary>
@@ -658,6 +662,11 @@ namespace gex.Controllers.Api {
             //		(demofile does not have the millisecond start time, which the demofile uses)
             match.FileName = parsedName;
             match.MapName = (await _MapRepository.GetByName(match.Map, CancellationToken.None))?.FileName ?? "";
+
+            // remove hidden widgets from response
+            List<BarWidgetIgnoredHash> ignoredWidgets = await _IgnoredWidgetRepository.GetAll(cancel);
+            match.Widgets = [.. match.Widgets.Where(iter => { return ignoredWidgets.Where(i2 => i2.Hash == iter.Hash) == null; })];
+            match.PlayerWidgets = [.. match.PlayerWidgets.Where(iter => { return ignoredWidgets.Where(i2 => i2.Hash == iter.Hash) == null; })];
 
             return match;
         }

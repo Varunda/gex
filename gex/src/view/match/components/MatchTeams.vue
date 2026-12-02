@@ -102,11 +102,9 @@
                     Show winner
                 </toggle-button>
 
-                <!--
                 <toggle-button class="btn-small" v-model="showWidgets">
                     Show widgets
                 </toggle-button>
-                -->
 
                 <toggle-button class="btn-small" v-model="showDebug">
                     debug

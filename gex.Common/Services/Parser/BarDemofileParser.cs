@@ -1059,6 +1059,8 @@ namespace gex.Common.Services.Parser {
                                         }
                                     } else if (eventType == "selfd_mass_allowed") {
                                         //
+                                    } else if (eventType == "syncerror") {
+                                        //
                                     } else {
                                         _Logger.LogWarning($"unchecked complex-match-event type [eventType={eventType}] [gameID={header.GameID}]");
                                         Debug.Fail($"unchecked complex-match-event type '{eventType}'");

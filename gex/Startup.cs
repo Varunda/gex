@@ -142,12 +142,6 @@ namespace gex {
 
                 AuthenticationBuilder authBuilder = services.AddAuthentication(options => {
                     options.DefaultScheme = "gex-policy-auth";
-                    /*
-                    options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                    options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                    options.DefaultForbidScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                    options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                    */
                     options.DefaultChallengeScheme = "gex-policy-auth";
                 }).AddCookie(options => {
                     options.Cookie.Name = "gex-auth";
@@ -236,6 +230,10 @@ namespace gex {
                                 || path.StartsWithSegments("/api/match-pool")
                             )) {
 
+                            return JwtBearerDefaults.AuthenticationScheme;
+                        }
+
+                        if (path.StartsWithSegments("/api/")) {
                             return JwtBearerDefaults.AuthenticationScheme;
                         }
 
