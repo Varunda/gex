@@ -1,7 +1,13 @@
 <template>
     <div>
-        <h2 class="wt-header">
-            Player start spot stats
+        <h2 class="wt-header d-flex">
+            <span class="flex-grow-1">
+                Player start spot stats
+            </span>
+
+            <span class="btn btn-outline-dark" @click="close">
+                &times;
+            </span>
         </h2>
 
         <div>
@@ -117,12 +123,14 @@
             }
         },
 
-        methods: {
-
-        },
-
         mounted: function(): void {
             this.mapFilter = this.map;
+        },
+
+        methods: {
+            close: function(): void {
+                this.$emit("close");
+            },
         },
 
         computed: {
@@ -227,6 +235,13 @@
                 return (this.filter.minOS != null && this.filter.minOS != "") || this.filter.periodStart != null;
             }
 
+        },
+
+        watch: {
+            map: function(): void {
+                this.mapFilter = this.map;
+                this.$forceUpdate();
+            }
         },
 
         components: {

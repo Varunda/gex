@@ -3,11 +3,23 @@
         <h2 class="wt-header border-0">
             Maps
         </h2>
-        <h6 class="text-muted mb-3 text-center">
-            Map stats are seperated into gamemode, so it is possible to have 1 map listed multiple times, each for a different gamemode
-        </h6>
 
-        <a-table :entries="mapData" :show-filters="true" default-sort-field="playCount" default-sort-order="desc" :default-page-size="10" :overflow-wrap="true">
+        <div class="mb-3">
+            <toggle-button v-model="options.combineMapVersion" true-color="btn-primary">
+                Combine different versions
+                <info-hover text="Combine different version of a map into 1 entry"></info-hover>
+            </toggle-button>
+
+            <toggle-button v-model="options.combineGamemodes" true-color="btn-primary">
+                Combine different gamemodes
+                <info-hover text="Combine different gamemodes of a match into 1 entry"></info-hover>
+            </toggle-button>
+        </div>
+
+        <a-table v-if="showTable == true" :entries="mapData"
+            :show-filters="true" default-sort-field="playCount" default-sort-order="desc"
+            :default-page-size="10" :overflow-wrap="true">
+
             <a-col>
                 <a-header>
                     <b>Map</b>
@@ -24,7 +36,7 @@
                 </a-body>
             </a-col>
 
-            <a-col>
+            <a-col v-if="options.combineGamemodes == false">
                 <a-header>
                     <b>Gamemode</b>
                 </a-header>
@@ -92,8 +104,8 @@
             </a-col>
         </a-table>
 
-        <user-map-view v-if="selectedMap != null"
-            :user="user" :map="selectedMap" :matches="matches">
+        <user-map-view v-if="selectedMap != null" @close="selectedMap = null"
+            :user="user" :map="selectedMap.trim() + '*'" :matches="matches">
         </user-map-view>
 
         <div v-if="startSpot.loaded == true" class="mb-3">
@@ -147,9 +159,12 @@
     import { MapApi } from "api/MapApi";
     import { MapStatsApi } from "api/map_stats/MapStatsApi";
 
+    import { MapUtil } from "util/MapUtil";
+
     import Busy from "components/Busy.vue";
     import ATable, { ABody, AFilter, AFooter, AHeader, ACol } from "components/ATable";
     import InfoHover from "components/InfoHover.vue";
+    import ToggleButton from "components/ToggleButton";
     import StartSpotMap from "components/app/StartSpotMap.vue";
 
     import UserMapView from "./UserMapView.vue";
@@ -175,6 +190,13 @@
             return {
 
                 selectedMap: null as string | null,
+
+                options: {
+                    combineMapVersion: true as boolean,
+                    combineGamemodes: true as boolean,
+                },
+
+                showTable: true as boolean,
 
                 startSpot: {
                     loaded: false as boolean,
@@ -230,10 +252,20 @@
 
         computed: {
             mapData: function(): Loading<BarUserMapStatsWithPosition[]> {
-                return Loadable.loaded(this.user.mapStats.map((iter) => {
+
+                const map: Map<string, BarUserMapStatsWithPosition> = new Map();
+
+                const favPositions: Map<string, Map<string, number>> = new Map();
+
+                for (const iter of this.user.mapStats) {
                     const matches: BarMatch[] = this.matches.filter(m => m.map == iter.map);
 
-                    const positionCount: Map<string, number> = new Map();
+                    const name: string = this.options.combineMapVersion == true ? MapUtil.getNameNameWithoutVersion(iter.map) : iter.map;
+                    const gamemode: number = this.options.combineGamemodes == true ? -1 : iter.gamemode;
+
+                    const key: string = `${name}_${gamemode}`;
+
+                    const positionCount: Map<string, number> = favPositions.get(key) ?? new Map();
                     for (const match of matches) {
                         const player: BarMatchPlayer | undefined = match.players.find(i => i.userID == this.user.userID);
                         if (player == undefined) {
@@ -243,7 +275,7 @@
 
                         const team: BarMatchTeam | undefined = match.teams.find(iter => iter.teamID == player.teamID);
                         if (team == undefined) {
-                            console.warn(`UserMaps> missing team of user in match [match=${match.id}] [teamID=${player.teamID}]`);
+                            //console.warn(`UserMaps> missing team of user in match [match=${match.id}] [teamID=${player.teamID}]`);
                             continue;
                         }
 
@@ -254,19 +286,49 @@
                         positionCount.set(team.startSpotLabel, (positionCount.get(team.startSpotLabel) ?? 0) + 1);
                     }
 
-                    let favPos: string | null = null;
-                    if (positionCount.size > 0) {
-                        const entry = Array.from(positionCount.entries()).sort((a, b) => {
-                            return b[1] - a[1];
-                        })[0];
-
-                        favPos = `${entry[0]} (${Math.floor(entry[1] / matches.length * 100)}%)`;
+                    if (favPositions.has(key) == false) {
+                        favPositions.set(key, positionCount);
                     }
 
-                    return {
-                        ...iter,
-                        favoritePosition: favPos
-                    };
+                    if (map.has(key) == true) {
+                        const entry: BarUserMapStatsWithPosition = map.get(key)!;
+
+                        entry.lossCount += iter.lossCount;
+                        entry.winCount += iter.winCount;
+                        entry.tieCount += iter.tieCount;
+                        entry.playCount += iter.playCount;
+                    } else {
+                        map.set(key, {
+                            ...iter,
+                            map: name,
+                            gamemode: gamemode,
+                            favoritePosition: null
+                        })
+                    }
+                }
+
+                return Loadable.loaded(Array.from(map.entries()).map(iter => {
+                    const key: string = iter[0];
+
+                    const favPos: Map<string, number> | undefined = favPositions.get(key);
+                    if (favPos == undefined) {
+                        console.warn(`UserMaps> missing favPositions entry for map [key=${key}]`);
+                    } else {
+                        if (favPos.size > 0) {
+                            const entry = Array.from(favPos.entries()).sort((a, b) => {
+                                return b[1] - a[1];
+                            })[0];
+
+                            let sum: number = 0;
+                            for (const fp of favPos.entries())  {
+                                sum += fp[1];
+                            }
+
+                            iter[1].favoritePosition = `${entry[0]} (${Math.floor(entry[1] / sum * 100)}%)`;
+                        }
+                    }
+
+                    return iter[1];
                 }));
             },
 
@@ -300,9 +362,19 @@
             }
         },
 
+        watch: {
+            "options.combineGamemodes": function(): void {
+                this.showTable = false;
+                this.$nextTick(() => {
+                    this.showTable = true;
+                });
+            }
+
+        },
+
         components: {
             ATable, AHeader, ABody, AFooter, AFilter, ACol,
-            InfoHover, Busy,
+            InfoHover, Busy, ToggleButton,
             StartSpotMap, UserMapView
         }
     });

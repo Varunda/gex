@@ -55,6 +55,7 @@ namespace gex.Tests.Util {
                 TRUNCATE bar_match_team_death;
                 TRUNCATE bar_match_player_left;
                 TRUNCATE bar_match_map_draw_point;
+                TRUNCATE bar_match_player_widget;
             ");
 
             await cmd.ExecuteNonQueryAsync();

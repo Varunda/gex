@@ -1071,6 +1071,10 @@ namespace gex.Common.Services.Parser {
                                 }
                             } while (false);
                         }
+                        
+                        else {
+                            //_Logger.LogWarning($"unchecked LUAMSG [msg={msg}]");
+                        }
                     }
 
                     // TEAM_MSG (51)
