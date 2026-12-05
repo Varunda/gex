@@ -172,7 +172,7 @@
 
                     <div>
                         <a v-for="tourney in pool.data.tournamentInfos" :key="tourney.id"
-                            :href="'https://apm.bar/tournament/' + tourney.slug" target="_blank" ref="nofollow" class="btn btn-link border rounded">
+                            :href="'https://apm.bar/tournament/' + tourney.slug" target="_blank" ref="nofollow" class="btn btn-link border rounded p-2">
                             
                             <img src="/img/apm_icon.svg" height="18" width="18" class="me-1">{{ tourney.name }}
                         </a>
