@@ -235,13 +235,15 @@
                 const allyTeamPlayers: BarMatchPlayer[] = match.players.filter(iter => iter.allyTeamID == allyTeam.allyTeamID);
 
                 for (const players of allyTeamPlayers) {
-
                     for (const team of this.TeamNames) {
+                        if (team.members.length <= 1) {
+                            continue;
+                        }
+
                         if (team.members.find(iter => iter.barUserID == players.userID) != undefined) {
                             return team.name;
                         }
                     }
-
                 }
 
                 return null;
