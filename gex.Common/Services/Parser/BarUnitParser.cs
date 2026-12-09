@@ -131,6 +131,7 @@ namespace gex.Common.Services.Parser {
             // misc
             unit.CloakCostStill = _Double(info, "cloakcost", 0);
             unit.CloakCostMoving = _Double(info, "cloakcostmoving", 0);
+            unit.MinimumCloakDistance = _Double(info, "mincloakdistance", 0);
             unit.ExplodeAs = _Str(info, "explodeas") ?? "";
             unit.SelfDestructWeapon = _Str(info, "selfdestructas") ?? unit.ExplodeAs; // recoil uses this behavior
             unit.SelfDestructCountdown = _Double(info, "selfdestructcountdown", 5d);

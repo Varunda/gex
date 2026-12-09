@@ -215,6 +215,7 @@
                 <tr is="Header" name="Misc." :colspan="colspan"></tr>
                 <tr is="Cell" name="Cloak cost still" field="cloakCostStill" :unit="unit" :compare="compareUnit" :low="true"> E / sec</tr>
                 <tr is="Cell" name="Cloak cost moving" field="cloakCostMoving" :unit="unit" :compare="compareUnit" :low="true"> E / sec</tr>
+                <tr is="Cell" name="Min cloak distance" field="minimumCloakDistance" :unit="unit" :compare="compareUnit" :low="false"> elmos</tr>
                 <tr is="Cell" name="EMP mult." field="paralyzeMultiplier" :unit="unit" :compare="compareUnit" :low="true"></tr>
                 <tr is="Cell" name="Self-D damage" field="selfDestructDamage" :unit="unit" :compare="compareUnit"></tr>
                 <tr is="Cell" name="Self-D timer" field="selfDestructCountdown" :unit="unit" :compare="compareUnit" :low="true">s</tr>

@@ -110,6 +110,8 @@ namespace gex.Common.Models.Bar {
 
         public double CloakCostMoving { get; set; }
 
+        public double MinimumCloakDistance { get; set; }
+
         public bool IsStealth { get; set; }
 
         public double ParalyzeMultiplier { get; set; }
