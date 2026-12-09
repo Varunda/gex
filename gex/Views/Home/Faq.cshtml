@@ -594,7 +594,7 @@
                                 <td><code>int</code></td>
                                 <td><code>player_count&gt;16</code></td>
                                 <td>
-                                    The total number of players in a match
+                                    The total number of players in a match (excluding spectators)
                                 </td>
                             </tr>
 
@@ -618,6 +618,20 @@
                                     </p>
                                     <p>
                                         It is prefered to use the pool ID, as the name of a match pool can change
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><code>quantum_mode</code></td>
+                                <td><code>bool</code></td>
+                                <td><code>quantum_mode:true</code></td>
+                                <td>
+                                    <p>
+                                        If quantum mode (Archon mode from SC2) was enabled.
+                                    </p>
+                                    <p>
+                                        NOTE: This may not be 100% accurate, as there is no field in a match that directly contains this value
                                     </p>
                                 </td>
                             </tr>

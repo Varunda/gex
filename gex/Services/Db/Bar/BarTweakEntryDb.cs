@@ -154,7 +154,7 @@ namespace gex.Services.Db.Bar {
                         end = 75;
                     }
 
-                    entry.Name = str[2..end];
+                    entry.Name = str[2..Math.Min(str.Length, end)];
                 }
             }
 

@@ -312,6 +312,19 @@ namespace gex.Common.Services.Search {
                     }
                 }
 
+                // quantum_mode
+                else if (fieldName == "quantum_mode") {
+                    // player_count <> CAST(host_settings->>'numteams' AS int) AND host_settings->>'numteams' = '2' and player_count > 0
+                    cmd += $" (m.player_count <> CAST(m.host_settings->>'numteams' AS int) AND host_settings->>'numteams' = '2' AND player_count > 0) ";
+
+                    bool value = (bool)parseValue(typeof(bool), fieldValue.Token.Value, "quantum_mode");
+                    if (value == true) {
+                        cmd += $" is true ";
+                    } else {
+                        cmd += $" is false ";
+                    }
+                }
+
                 // player.name
                 else if (fieldName == "player.user_name") {
                     if (query.PlayerLookupCache.TryGetValue(fieldValue.Token.Value, out List<BarMatchPlayer>? players) == false || players == null) {
@@ -628,6 +641,7 @@ namespace gex.Common.Services.Search {
             { "gamemode", typeof(string) },
             { "uploaded_by", typeof(long) },
             { "player_count", typeof(int) },
+            { "quantum_mode", typeof(bool) },
             { "downloaded", typeof(bool) },
             { "parsed", typeof(bool) },
             { "replayed", typeof(bool) },
@@ -675,6 +689,8 @@ namespace gex.Common.Services.Search {
             { "average_skill", "average_os" },
             { "min_skill", "min_os" },
             { "max_skill", "max_os" },
+            { "quantum", "quantum_mode" },
+            { "quantummode", "quantum_mode" },
 
             // player fields
             { "player.position", "team.start_spot_label" },

@@ -516,6 +516,18 @@ namespace gex.Tests.Services.Db {
         }
 
         [TestMethod]
+        public async Task Test_Query_QuantumMode() {
+            List<BarMatch> matches = await _Query("quantum_mode:true");
+
+            Assert.IsTrue(matches.Count > 0, $"expected at least 1 match");
+            foreach (BarMatch match in matches) {
+                foreach (BarMatchTeam team in match.Teams) {
+                    Assert.IsTrue(match.Players.Count(iter => iter.TeamID == team.TeamID) > 1, $"expected team to have more than 1 player");
+                }
+            }
+        }
+
+        [TestMethod]
         public async Task Test_Query_ProcessedFieldsTrue() {
             List<BarMatch> matches = await _Query("downloaded:true");
             Assert.IsTrue(matches.Count > 0, $"expected at least 1 match for downloaded"); // all games are parsed
