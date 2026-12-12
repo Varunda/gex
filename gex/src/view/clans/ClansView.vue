@@ -1,5 +1,8 @@
 <template>
     <div>
+        <div class="alert alert-warning text-center">
+            <b>Work in progress</b>
+        </div>
 
         <div class="alert alert-info text-center">
             Because clans are not recognized by the game, clans come from player names, and represent a best guess
@@ -64,6 +67,16 @@
 
                 <a-body v-slot="entry">
                     {{ entry.favoriteMap | mapName }}
+                </a-body>
+            </a-col>
+
+            <a-col>
+                <a-header>
+                    <b>Certainity</b>
+                </a-header>
+
+                <a-body v-slot="entry">
+                    {{ entry.certainity | locale(2) }}
                 </a-body>
             </a-col>
             

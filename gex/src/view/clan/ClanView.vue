@@ -1,6 +1,10 @@
 <template>
     <div>
 
+        <div class="alert alert-warning text-center">
+            <b>Work in progress</b>
+        </div>
+
         <div v-if="clan.state == 'idle'"></div>
 
         <div v-else-if="clan.state == 'loading'">
@@ -52,6 +56,26 @@
 
                         <a-body v-slot="entry">
                             {{ entry.joined | moment }}
+                        </a-body>
+                    </a-col>
+
+                    <a-col>
+                        <a-header>
+                            <b>Games w/ clan</b>
+                        </a-header>
+
+                        <a-body v-slot="entry">
+                            {{ entry.gamesWithClan | locale(0) }}
+                        </a-body>
+                    </a-col>
+
+                    <a-col>
+                        <a-header>
+                            <b>Certainity</b>
+                        </a-header>
+
+                        <a-body v-slot="entry">
+                            {{ entry.certainity | locale(2) }}
                         </a-body>
                     </a-col>
                 </a-table>
@@ -112,7 +136,9 @@
         username: string,
         joined: Date,
         gamesWithClan: number,
-        favoriteGamemode: number
+        gamesPlayed: number,
+        favoriteGamemode: number,
+        certainity: number,
     };
 
     export const ClanView = Vue.extend({
@@ -168,7 +194,9 @@
                         username: user?.username ?? "<missing userID>",
                         joined: iter.joined,
                         gamesWithClan: iter.gamesWithClan,
-                        favoriteGamemode: iter.favoriteGamemode
+                        gamesPlayed: iter.gamesPlayed,
+                        favoriteGamemode: iter.favoriteGamemode,
+                        certainity: iter.certainity
                     }
                 }));
             }
