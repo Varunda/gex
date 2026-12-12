@@ -110,7 +110,7 @@ namespace gex.Services.Hosted.QueueProcessor {
             List<KeyValuePair<string, int>> favoriteMaps = mapsPlayed.OrderByDescending(iter => iter.Value).Take(5).ToList();
 
             clan.FavoriteGamemode = favGamemodes.OrderByDescending(iter => iter.Value).FirstOrDefault().Key;
-            clan.FavoriteMap = favoriteMaps.FirstOrDefault().Key;
+            clan.FavoriteMap = favoriteMaps.FirstOrDefault().Key ?? "";
             clan.MedianSkill = skills.Median();
             await _ClanDb.Upsert(clan, cancel);
 
@@ -179,9 +179,6 @@ namespace gex.Services.Hosted.QueueProcessor {
                     }
 
                     BarMatch? match = matches.GetValueOrDefault(p.GameID);
-                    if (match != null && match.StartTime < member.Joined) {
-                        member.Joined = match.StartTime;
-                    }
 
                     bool gameWithClan = false;
                     foreach (BarMatchPlayer matchPlayer in matchPlayers) {
@@ -206,6 +203,10 @@ namespace gex.Services.Hosted.QueueProcessor {
                         if (match != null) {
                             gamemodesPlayed[match.Gamemode] = gamemodesPlayed.GetValueOrDefault(match.Gamemode) + 1;
                             mapsPlayed[match.Map] = mapsPlayed.GetValueOrDefault(match.Map) + 1;
+
+                            if (match.StartTime < member.Joined) {
+                                member.Joined = match.StartTime;
+                            }
                         }
                     }
 
