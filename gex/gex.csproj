@@ -110,6 +110,7 @@
 
 	<ItemGroup>
 		<Folder Include="build\" />
+		<Folder Include="src\view\clans\" />
 		<Folder Include="wwwroot\dist\" />
 		<Folder Include="wwwroot\js\" />
 		<Folder Include="wwwroot\lib\" />

@@ -1,0 +1,16 @@
+﻿<meta property="og:title" content="Gex / Clans" />
+@if (ViewBag.OgDescription == null) {
+    <meta property="og:description" content="View clan information and stats" />
+} else {
+    <meta property="og:description" content="@ViewBag.OgDescription" />
+}
+
+<script src="~/dist/view/clan/view.js" defer asp-append-version="true"></script>
+
+<style>
+
+</style>
+
+<div class="container" id="app">
+    <clan-view></clan-view>
+</div>

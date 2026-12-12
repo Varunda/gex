@@ -7,11 +7,13 @@ using gex.Common.Models.User;
 using gex.Common.Services.Db.Match;
 using gex.Common.Services.Repository;
 using gex.Common.Services.Repository.Match;
+using gex.Models.Clan;
 using gex.Models.Db;
 using gex.Models.Internal;
 using gex.Services;
 using gex.Services.Db;
 using gex.Services.Db.Account;
+using gex.Services.Db.Clan;
 using gex.Services.Db.Match;
 using gex.Services.Repositories;
 using Microsoft.AspNetCore.Authentication;
@@ -48,6 +50,7 @@ namespace gex.Controllers {
         private readonly BarUserRepository _UserRepository;
         private readonly MatchPoolRepository _MatchPoolRepository;
         private readonly MatchPoolEntryDb _PoolEntryDb;
+        private readonly BarClanDb _ClanDb;
 
         public HomeController(ILogger<HomeController> logger,
             IHttpContextAccessor httpContextAccessor, HttpUtilService httpUtil,
@@ -55,7 +58,8 @@ namespace gex.Controllers {
             IBarMatchAllyTeamDb allyTeamDb, BarMatchPlayerRepository playerRepository,
             BarMapRepository mapRepository, BarUserRepository userRepository,
             ICurrentAccount currentUser, AppAccountDbStore accountDb,
-            MatchPoolRepository matchPoolRepository, MatchPoolEntryDb poolEntryDb) {
+            MatchPoolRepository matchPoolRepository, MatchPoolEntryDb poolEntryDb,
+            BarClanDb clanDb) {
 
             _Logger = logger;
             _HttpContextAccessor = httpContextAccessor;
@@ -72,6 +76,7 @@ namespace gex.Controllers {
             _UserRepository = userRepository;
             _MatchPoolRepository = matchPoolRepository;
             _PoolEntryDb = poolEntryDb;
+            _ClanDb = clanDb;
         }
 
         public IActionResult Index() {
@@ -429,6 +434,33 @@ namespace gex.Controllers {
         public IActionResult Tweaks() {
             return View();
         }
+
+        public IActionResult Clans() {
+            return View();
+        }
+
+        public async Task<IActionResult> Clan(string clanID, CancellationToken cancel) {
+            try {
+                string? ogDesc = null;
+
+                await Task.Run(async () => {
+                    BarClan? clan = await _ClanDb.GetByID(clanID.ToLower(), cancel);
+                    if (clan == null) {
+                        return;
+                    }
+
+                    ogDesc = $"View clan stats for {clan.Tag}";
+                }, cancel).WaitAsync(TimeSpan.FromSeconds(1), cancel);
+
+                ViewBag.OgDescription = ogDesc;
+            } catch (Exception ex) {
+                _Logger.LogError(ex, $"failed to generate og:description for clan [clanID={clanID}]");
+            }
+
+            return View();
+        }
+
+
 
     }
 }

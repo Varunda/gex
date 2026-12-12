@@ -2,6 +2,7 @@ using gex.Common.Services.Db;
 using gex.Common.Services.Db.Match;
 using gex.Services.Db.Account;
 using gex.Services.Db.Bar;
+using gex.Services.Db.Clan;
 using gex.Services.Db.Event;
 using gex.Services.Db.Map;
 using gex.Services.Db.Match;
@@ -36,6 +37,7 @@ namespace gex.Services.Db {
             services.AddSingleton<IBarMatchPlayerLeftDb, PgBarMatchPlayerLeftDb>();
             services.AddSingleton<IBarMatchTextPingDb, PgBarMatchTextPingDb>();
             services.AddSingleton<IBarMatchPlayerWidgetDb, PgBarMatchPlayerWidgetDb>();
+            services.AddSingleton<MatchTableColumnUniqueKeysDb>();
 
             // game event
             services.AddSingleton<GameEventUnitCreatedDb>();
@@ -87,6 +89,12 @@ namespace gex.Services.Db {
             services.AddSingleton<StartSpotSideDb>();
             services.AddSingleton<StartSpotSideStartDb>();
             services.AddSingleton<StartSpotSideStartRoleOverrideDb>();
+
+            // clan
+            services.AddSingleton<BarClanDb>();
+            services.AddSingleton<BarClanDiscoveryDb>();
+            services.AddSingleton<BarClanMemberDb>();
+            services.AddSingleton<BarClanFavoriteMapDb>();
 
             // other
             services.AddSingleton<GameVersionUsageDb>();

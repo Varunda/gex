@@ -459,7 +459,11 @@ namespace gex.Services.Search {
         /// <summary>
         ///     list of fields that are complex
         /// </summary>
-        private static HashSet<string> ComplexFieldNames = ["player", "map"];
+        private static HashSet<string> ComplexFieldNames = [
+            "player",
+            "map",
+            "game_settings", "map_settings", "host_settings", "lobby_settings",
+        ];
 
         /// <summary>
         ///     list of alises for field names

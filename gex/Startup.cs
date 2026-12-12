@@ -515,6 +515,12 @@ namespace gex {
                     defaults: new { controller = "Home", action = "DownloadMatch" }
                 );
 
+                endpoints.MapControllerRoute(
+                    name: "clan",
+                    pattern: "/clan/{clanID}",
+                    defaults: new { controller = "Home", action = "Clan" }
+                );
+
                 endpoints.MapHub<HeadlessReplayHub>("/ws/headless-run").DisableHttpMetrics();
                 endpoints.MapHub<FamiliarHub>("/ws/familiar").DisableHttpMetrics();
 

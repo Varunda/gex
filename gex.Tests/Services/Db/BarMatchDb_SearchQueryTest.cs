@@ -548,6 +548,55 @@ namespace gex.Tests.Services.Db {
             Assert.AreEqual(0, matches.Count);
         }
 
+        [TestMethod]
+        public async Task Test_Query_GameSettings() {
+            List<BarMatch> matches = await _Query("game_settings(easytax:0)");
+            Assert.IsTrue(matches.Count > 0, $"need at least 1 match with game_settings easytax:0");
+
+            foreach (BarMatch match in matches) {
+                Assert.AreEqual("0", match.GameSettings.GetRequiredString("easytax"));
+            }
+        }
+
+        [TestMethod]
+        public async Task Test_Query_MapSettings() {
+            List<BarMatch> matches = await _Query("map_settings(dry:0)");
+            Assert.IsTrue(matches.Count > 0, $"need at least 1 match with map_settings dry:0");
+
+            foreach (BarMatch match in matches) {
+                Assert.AreEqual("0", match.MapSettings.GetRequiredString("dry"));
+            }
+        }
+
+        [TestMethod]
+        public async Task Test_Query_HostSettings_ServerMatchId() {
+            List<BarMatch> matches = await _Query("host_settings(server_match_id:11449432)");
+            Assert.IsTrue(matches.Count > 0, $"need at least 1 match with host_settings server_match_id:11449432");
+
+            foreach (BarMatch match in matches) {
+                Assert.AreEqual("11449432", match.HostSettings.GetRequiredString("server_match_id"));
+            }
+        }
+
+        [TestMethod]
+        public async Task Test_Query_HostSettings_AutoHostName() {
+            List<BarMatch> matches = await _Query("host_settings(autohostname:^\"Host[EU2]\")");
+            Assert.IsTrue(matches.Count > 0, $"need at least 1 match with host_settings autohostname ^ Host[EU2]");
+
+            foreach (BarMatch match in matches) {
+                Assert.IsTrue(match.HostSettings.GetRequiredString("autohostname").StartsWith("Host[EU2]"));
+            }
+        }
+
+        [TestMethod]
+        public async Task Test_Query_LobbySettings() {
+            List<BarMatch> matches = await _Query("lobby_settings(clanmode:\"tag(5):pref(5)\")");
+            Assert.IsTrue(matches.Count > 0, $"need at least 1 match with game_settings tag(5):pref(5)");
+
+            foreach (BarMatch match in matches) {
+                Assert.AreEqual("tag(5):pref(5)", match.SpadsSettings.GetRequiredString("clanmode"));
+            }
+        }
 
         #region error test
 
@@ -662,6 +711,64 @@ namespace gex.Tests.Services.Db {
             }
         }
 
+        /// <summary>
+        ///     test invalid characters in a alphanumeric underscore arbitrary complex field
+        /// </summary>
+        [TestMethod]
+        public async Task Test_Error_Settings_AlphaNumericUnderscore_InvalidCharacters() {
+            List<string> queries = [
+                "game_settings(extra'units:true)",
+                "game_settings(\"extra'units'\":true)",
+                "game_settings(\"extra@units\":true)",
+                "game_settings(\"extra=units\":true)",
+                "game_settings(\"'; DROP TABLE bar_match;\":true)",
+            ];
+
+            foreach (string q in queries) {
+                await Assert.ThrowsExceptionAsync<SearchAstArgumentException>(() => {
+                    return _Query(q);
+                });
+            }
+        }
+
+        /// <summary>
+        ///     ensure asking for an invalid key from a column throws an exception
+        /// </summary>
+        [TestMethod]
+        public async Task Test_Error_Settings_ColumnNameNotUsed() {
+            List<string> queries = [
+                "game_settings(thisdoesnotexist:true)",
+                "map_settings(thisdoesnotexist:true)",
+                "host_settings(thisdoesnotexist:true)",
+                "lobby_settings(thisdoesnotexist:true)",
+            ];
+
+            foreach (string q in queries) {
+                await Assert.ThrowsExceptionAsync<SearchAstArgumentException>(() => {
+                    return _Query(q);
+                });
+            }
+        }
+
+        /// <summary>
+        ///     ensure using one of the settings fields with an implicit field name throws
+        /// </summary>
+        [TestMethod]
+        public async Task Test_Error_Settings_NoImplicitField() {
+            List<string> queries = [
+                "game_settings:true",
+                "map_settings:true",
+                "host_settings:true",
+                "lobby_settings:true",
+            ];
+
+            foreach (string q in queries) {
+                await Assert.ThrowsExceptionAsync<SearchAstArgumentException>(() => {
+                    return _Query(q);
+                });
+            }
+        }
+
         #endregion 
 
         #region helper functions
@@ -716,9 +823,10 @@ namespace gex.Tests.Services.Db {
                 built.Add(match);
 
                 Console.WriteLine($"game {match.ID} - {match.Map} - {match.StartTime:u}");
+                Console.WriteLine($"game settings: {match.GameSettings}");
+                Console.WriteLine($"host settings: {match.HostSettings}");
 
                 foreach (BarMatchAllyTeam allyTeam in match.AllyTeams) {
-
                     List<BarMatchTeam> teams = match.Teams.Where(iter => iter.AllyTeamID == allyTeam.AllyTeamID).ToList();
 
                     if (teams.Count == 1) {

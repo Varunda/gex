@@ -31,6 +31,7 @@ namespace gex.Services.Hosted {
             services.AddHostedService<LobbyMessageQueueProcessor>();
             services.AddHostedService<BattleStatusQueueProcessor>();
             services.AddHostedService<MatchProcessingWebhookQueueProcessor>();
+            services.AddHostedService<BarClanMemberDiscoveryQueueProcessor>();
         }
 
         public static void AddPeriodicServices(this IServiceCollection services) {

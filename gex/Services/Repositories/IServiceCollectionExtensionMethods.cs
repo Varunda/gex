@@ -18,6 +18,7 @@ namespace gex.Services.Repositories {
             services.AddSingleton<BarMatchTeamRepository>();
             services.AddSingleton<HeadlessRunStatusRepository>();
             services.AddSingleton<BarWidgetEntryRepository>();
+            services.AddSingleton<MatchTableColumnUniqueKeysRepository>();
 
             services.AddSingleton<AppPermissionRepository>();
             services.AddSingleton<AppGroupRepository>();

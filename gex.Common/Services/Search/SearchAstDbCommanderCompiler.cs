@@ -15,6 +15,8 @@ using System.Data.Common;
 using System.Linq;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 
 namespace gex.Common.Services.Search {
@@ -26,15 +28,17 @@ namespace gex.Common.Services.Search {
         private readonly BarMatchPlayerRepository _PlayerRepository;
         private readonly BarUserRepository _UserRepository;
         private readonly BarMapRepository _MapRepository;
+        private readonly MatchTableColumnUniqueKeysRepository _MatchColumnRepository;
 
         public SearchAstDbCommanderCompiler(ILogger<SearchAstDbCommanderCompiler> logger,
             BarMatchPlayerRepository playerRepository, BarMapRepository mapRepository,
-            BarUserRepository userRepository) {
+            BarUserRepository userRepository, MatchTableColumnUniqueKeysRepository matchColumnRepository) {
 
             _Logger = logger;
             _PlayerRepository = playerRepository;
             _MapRepository = mapRepository;
             _UserRepository = userRepository;
+            _MatchColumnRepository = matchColumnRepository;
         }
 
         public async Task<Result<DbCommand, string>> Compile(SearchAst ast, DbConnection conn, long? currentUserID, bool isDev, CancellationToken cancel) {
@@ -145,9 +149,11 @@ namespace gex.Common.Services.Search {
                     return $"FIELD expected to have 3 children, had {node.Children.Count} instead";
                 }
 
+                ComplexFieldArbitraryType? arbitraryType = null;
                 string fieldName = node.Children[0].Token.Value.ToLower();
                 if (fieldPrefix != null) {
                     fieldName = $"{fieldPrefix}.{fieldName}".ToLower();
+                    arbitraryType = ComplexFieldArbitraryTypes.GetValueOrDefault(fieldPrefix);
                 }
 
                 if (FieldNameAliases.ContainsKey(fieldName)) {
@@ -155,8 +161,10 @@ namespace gex.Common.Services.Search {
                         ?? throw new InvalidOperationException($"expected alias to exist");
                 }
 
-                if (FieldNameMappings.ContainsKey(fieldName) == false) {
-                    return $"invalid field name '{fieldName}'";
+                if (arbitraryType == null && FieldNameMappings.ContainsKey(fieldName) == false) {
+                    string? closestMatch = GetClosestMatch(fieldName, [..FieldNameMappings.Keys, ..ComplexFieldImplicitField.Keys]);
+                    return $"invalid field name '{fieldName}'"
+                        + ((closestMatch != null) ? $". closest matching field name is '{closestMatch}'" : "");
                 }
 
                 SearchNode fieldOp = node.Children[1];
@@ -420,6 +428,41 @@ namespace gex.Common.Services.Search {
                     }
                 }
 
+                // settings (game_settings | map_settings | lobby_settings | host_settings)
+                else if (fieldPrefix == "game_settings" || fieldPrefix == "map_settings" || fieldPrefix == "host_settings"
+                    || fieldPrefix == "lobby_settings" || fieldPrefix == "spads_settings") {
+
+                    if (arbitraryType == null) {
+                        throw new InvalidOperationException($"expected {nameof(arbitraryType)} to not be null at this point");
+                    }
+
+                    // check the field name given, and it matches the rule of the arbitrary type
+                    string fieldNameWithoutPrefix = node.Children[0].Token.Value;
+                    if (arbitraryType == ComplexFieldArbitraryType.ALPHA_NUMERIC_UNDERSCORE) {
+                        if (fieldNameWithoutPrefix.Any(iter => char.IsAsciiLetterOrDigit(iter) == false && iter != '_') == true) {
+                            throw new SearchAstArgumentException($"invalid character in '{fieldNameWithoutPrefix}'");
+                        }
+                    } else {
+                        throw new InvalidOperationException($"unchecked {nameof(ComplexFieldArbitraryType)} {arbitraryType}");
+                    }
+
+                    // check the field name a user gave is valid and matches to an actual jsonb key used
+                    List<string> validColumns = await _MatchColumnRepository.GetJsonbUniqueKeys(fieldPrefix, cancel);
+                    if (validColumns.Contains(fieldNameWithoutPrefix) == false) {
+                        string? closestMatch = GetClosestMatch(fieldNameWithoutPrefix, validColumns);
+                        throw new SearchAstArgumentException(
+                            $"field name '{fieldNameWithoutPrefix}' in column {fieldPrefix} was not found in any match"
+                            + ((closestMatch != null) ? $". closest match is {closestMatch}" : "")
+                        );
+                    }
+
+                    // !!! DANGER !!!
+                    // this could be used for SQL injection if an injection that uses only alphanumeric characters and _ is found
+                    // !!! DANGER !!!
+
+                    cmd += $" m.{fieldPrefix}->>'{fieldNameWithoutPrefix}' {addOpAndParam(query, fieldValue.Token.Value, fieldOp, typeof(string))} ";
+                }
+
                 // fallback
                 else {
                     Type fieldType = FieldNameMappings.GetValueOrDefault(fieldName)
@@ -466,6 +509,18 @@ namespace gex.Common.Services.Search {
                     ";
                 }
 
+                // settings (game_settings | map_settings | lobby_settings | host_settings)
+                else if (fieldName == "game_settings" || fieldName == "map_settings"
+                    || fieldName == "host_settings" || fieldName == "lobby_settings" || fieldName == "spads_settings") {
+
+                    // alias lobby_settings to spads_settings
+                    if (fieldName == "lobby_settings") {
+                        fieldName = "spads_settings";
+                    }
+
+                    prefix = fieldName;
+                }
+
                 // fallback
                 else {
                     return $"invalid complex field: '{fieldName}'";
@@ -475,6 +530,10 @@ namespace gex.Common.Services.Search {
                     SearchNode basicField;
 
                     if (fieldValue.Children.Count == 0) {
+                        if (ComplexFieldArbitraryTypes.ContainsKey(fieldName) == true) {
+                            throw new SearchAstArgumentException($"cannot use implicit field syntax for a complex field that accepts arbitrary fields");
+                        }
+
                         if (ComplexFieldImplicitField.ContainsKey(fieldName) == false) {
                             return $"missing implicit field name for complex field '{fieldName}'";
                         }
@@ -503,7 +562,9 @@ namespace gex.Common.Services.Search {
                     throw new InvalidOperationException($"expected 0 or 1 children in {fieldName}, got {fieldValue.Children.Count} instead");
                 }
 
-                cmd += " ) \n"; // close the sub-query
+                if (ComplexFieldArbitraryTypes.ContainsKey(fieldName) == false) {
+                    cmd += " ) \n"; // close the sub-query
+                }
             }
 
             // fallback
@@ -733,6 +794,13 @@ namespace gex.Common.Services.Search {
             { "map", "name" }
         };
 
+        private static Dictionary<string, ComplexFieldArbitraryType> ComplexFieldArbitraryTypes = new() {
+            { "game_settings", ComplexFieldArbitraryType.ALPHA_NUMERIC_UNDERSCORE },
+            { "map_settings", ComplexFieldArbitraryType.ALPHA_NUMERIC_UNDERSCORE },
+            { "host_settings", ComplexFieldArbitraryType.ALPHA_NUMERIC_UNDERSCORE },
+            { "spads_settings", ComplexFieldArbitraryType.ALPHA_NUMERIC_UNDERSCORE },
+        };
+
         private static string GetDbOperation(SearchNode op) {
             return op.Token.Value switch {
                 SearchOp.EQ => "=",
@@ -746,6 +814,27 @@ namespace gex.Common.Services.Search {
                 SearchOp.CONTAINS => " LIKE ",
                 _ => throw new ArgumentException($"invalid operator {op.Token.Value}")
             };
+        }
+
+        /// <summary>
+        ///     get the closest match (max distance of 4) for an input given a list of options
+        /// </summary>
+        /// <param name="input">input string</param>
+        /// <param name="options">valid options</param>
+        /// <returns></returns>
+        private static string? GetClosestMatch(string input, List<string> options) {
+            string? closestMatch = null;
+            int closestDistance = 5;
+            foreach (string opt in options) {
+                int dist = StringDistance.DamerauLevenshteinDistance(opt, input, 4);
+
+                if (dist < closestDistance) {
+                    closestMatch = opt;
+                    closestDistance = dist;
+                }
+            }
+
+            return closestMatch;
         }
 
         private class QuerySetup {
@@ -767,6 +856,12 @@ namespace gex.Common.Services.Search {
             public Dictionary<string, List<BarMatchPlayer>> PlayerLookupCache = [];
 
             public List<BarMap>? MapCache = null;
+
+        }
+
+        private enum ComplexFieldArbitraryType {
+
+            ALPHA_NUMERIC_UNDERSCORE
 
         }
 

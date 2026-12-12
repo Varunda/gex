@@ -27,6 +27,7 @@ namespace gex.Services.Queues {
             services.AddSingleton<BaseQueue<BattleStatusUpdateQueueEntry>, BattleStatusUpdateQueue>();
             services.AddSingleton<BaseQueue<FixCountryCodeQueueEntry>, FixCountryCodeQueue>();
             services.AddSingleton<BaseQueue<MatchProcessingWebhookQueueEntry>, MatchProcessingWebhookQueue>();
+            services.AddSingleton<BaseQueue<BarClanMemberUpdateQueueEntry>, BarClanMemberDiscoveryQueue>();
         }
 
     }

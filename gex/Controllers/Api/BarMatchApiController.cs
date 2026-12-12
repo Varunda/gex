@@ -651,7 +651,10 @@ namespace gex.Controllers.Api {
                 // specially handle database time outs
                 if (ex is NpgsqlException && ex.InnerException is TimeoutException) {
                     results.Error.Title = $"Database timeout";
+                } else {
+                    results.Error.Title = ex.Message;
                 }
+                results.Error.Detail = ex.ToString();
             }
 
             foreach (BarMatch m in matches.Value) {

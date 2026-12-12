@@ -262,7 +262,7 @@
                         <tr>
                             <td><code>map:glitters mode:d</code></td>
                             <td>
-                                Games on <kbd>glitters</kbd> with a gamemode of <kbd>duel</kbd>
+                                Games on <kbd>glitters</kbd> with a gamemode of <kbd>d</kbd> (which is an alias for <kbd>duel</kbd>)
                             </td>
                         </tr>
 
@@ -331,6 +331,22 @@
                             <td><code>limit:50 offset:50</code></td>
                             <td>
                                 Limit the results to <kbd>50</kbd> matches, and skip the first <kbd>50</kbd> results
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><code>game_settings(easytax:1)</code></td>
+                            <td>
+                                Games where the <code>game_settings</code> has a field named <kbd>easytax</kbd> with a value of <kbd>1</kbd>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><code>host_settings(autohostname:^"Host[EU0]")</code></td>
+                            <td>
+                                Games where the <code>host_settings</code> has a field named <kbd>autohostname</kbd> that starts with a value of <kbd>Host[EU0]</kbd>
+                                <br />
+                                This finds all games hosted on the host named <kbd>Host[EU0]</kbd>
                             </td>
                         </tr>
                     </tbody>
@@ -900,6 +916,44 @@
                                 <td></td>
                             </tr>
 
+                            <tr>
+                                <td colspan="4" class="text-center fw-bold">Settings fields</td>
+                            </tr>
+
+                            <tr>
+                                <td colspan="4" class="te">
+                                    <p>
+                                        The fields <code>game_settings</code>, <code>map_settings</code>, <code>host_settings</code>, and <code>lobby_settings</code>
+                                        all use the same syntax and are grouped together
+                                    </p>
+
+                                    <p>
+                                        These fields do not allow implicit field names (such as <code>player:alice</code>),
+                                        and instead allow any field name and any field value to be used
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><code>*</code></td>
+                                <td><code>string</code></td>
+                                <td>
+                                    <code>game_settings(easytax:1)</code>
+                                </td>
+                                <td>
+                                    <p>
+                                        All field names and values are case-sensitive.
+                                        All field values for the settings fields are treated as strings 
+                                        <br />
+                                        (for example, <code>yes</code> will be treated as a string, not converted to a boolean)
+                                    </p>
+                                    <p>
+                                        If a field name does not exist in any match, an error will be thrown.
+                                        For useful values that are used in game, look at a recent game and view the settings used
+                                    </p>
+                                </td>
+                            </tr>
+
                         </tbody>
                     </table>
 
@@ -930,15 +984,15 @@
                             <td>
                                 A boolean true or false value.
                                 <br>
-                                The following values are intrepretted as <code>true</code>: <code>true</code>, <code>t</code>, <code>yes</code>, <code>y</code>, <code>1</code>
+                                The following values are intrepreted as <code>true</code>: <code>true</code>, <code>t</code>, <code>yes</code>, <code>y</code>, <code>1</code>
                                 <br>
-                                The following values are intrepretted as <code>false</code>: <code>false</code>, <code>f</code>, <code>no</code>, <code>n</code>, <code>0</code>
+                                The following values are intrepreted as <code>false</code>: <code>false</code>, <code>f</code>, <code>no</code>, <code>n</code>, <code>0</code>
                             </td>
                         </tr>
 
                         <tr>
                             <td><code>double</code></td>
-                            <td><code>41.67</code></td>
+                            <td><code>42.67</code></td>
                             <td>
                                 A number with a decimal. The decimal can be left out if 0
                             </td>
