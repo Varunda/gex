@@ -183,11 +183,6 @@ namespace gex.Services.Hosted.QueueProcessor {
                         member.Joined = match.StartTime;
                     }
 
-                    if (match != null) {
-                        gamemodesPlayed[match.Gamemode] = gamemodesPlayed.GetValueOrDefault(match.Gamemode) + 1;
-                        mapsPlayed[match.Map] = mapsPlayed.GetValueOrDefault(match.Map) + 1;
-                    }
-
                     bool gameWithClan = false;
                     foreach (BarMatchPlayer matchPlayer in matchPlayers) {
                         if (matchPlayer.UserID == userID) {
