@@ -56,5 +56,8 @@ namespace gex.Models.Internal {
         public const string GEX_MAP_START_SPOT_EDITOR = "Gex.MapStartSpot.Editor";
         public readonly static AppPermission GexMapStartSpotEditor = new(GEX_MAP_START_SPOT_EDITOR, "edit map start spot data");
 
+        public const string GEX_CLAN_FORCE_VISIBLE = "Gex.Clan.ForceVisible";
+        public readonly static AppPermission GexClanForceVisible = new(GEX_CLAN_FORCE_VISIBLE, "can force low uncertainity clans visible");
+
     }
 }

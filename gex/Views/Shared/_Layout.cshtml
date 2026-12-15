@@ -33,8 +33,6 @@
     <link rel="preload" href="/font/AtkinsonHyperlegible-Regular.ttf" as="font" crossorigin />
     <link rel="stylesheet" href="~/css/site.css" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
     <link rel="stylesheet" href="https://unpkg.com/@@phosphor-icons/web@2.1.1/src/regular/style.css" />
     <link rel="stylesheet" href="https://unpkg.com/@@phosphor-icons/web@2.1.1/src/bold/style.css" />
     <link rel="stylesheet" href="https://unpkg.com/@@phosphor-icons/web@2.1.1/src/fill/style.css" />
@@ -56,8 +54,11 @@
     }
 
     <meta property="og:url" content="https://gex.honu.pw" />
+    <meta property="og:site_name" content="Gex - BAR Game Extractor" />
     <meta property="theme-color" content="#BF40BF" data-react-helmet="true" />
-    <meta property="og:image" content="/img/logo0.png">
+    @if (ViewBag.HideLogo != true) {
+        <meta property="og:image" content="/img/logo0.png">
+    }
 </head>
 
 <body style="font-family: 'Atkinson Hyperlegible'">
@@ -141,9 +142,9 @@
                         @if (_InstanceInfo.IsLocalhostDeveloperMode() == true) {
                             <li class="nav-item d-flex me-auto ms-auto" style="align-items: center;">
                                 <span class="alert alert-warning py-0 mb-0" title="Localhost developer mode is enabled, all requests will be granted all permissions">
-                                    <span class="bi bi-exclamation-triangle-fill"></span>
+                                    <span class="ph ph-warning"></span>
                                     Localhost developer mode enabled
-                                    <span class="bi bi-exclamation-triangle-fill"></span>
+                                    <span class="ph ph-warning"></span>
                                 </span>
                             </li>
                         }

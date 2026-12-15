@@ -44,7 +44,8 @@ namespace gex.Code.Commands {
 
             _Queue.Queue(new BarClanMemberUpdateQueueEntry() {
                  ClanID = clanId,
-                 UserIDs = userIDs
+                 UserIDs = userIDs,
+                 Force = true,
             });
             _Logger.LogInformation($"queued clan member update [clanId={clanId}]");
         }
@@ -63,7 +64,8 @@ namespace gex.Code.Commands {
 
                 _Queue.Queue(new BarClanMemberUpdateQueueEntry() {
                      ClanID = clan,
-                     UserIDs = userIDs
+                     UserIDs = userIDs,
+                     Force = true,
                 });
             }
         }

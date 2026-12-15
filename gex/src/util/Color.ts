@@ -1,7 +1,12 @@
 ﻿
 export class RGB {
+    /** 0-255 */
     public red: number = 0;
+
+    /** 0-255 */
     public green: number = 0;
+
+    /** 0-255 */
     public blue: number = 0;
 }
 

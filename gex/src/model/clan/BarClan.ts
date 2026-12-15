@@ -8,7 +8,10 @@ export class BarClan {
     public certainity: number = 0;
     public founded: Date = new Date();
     public playerCount: number = 0;
+    public activePlayers: number = 0;
     public medianSkill: number = 0;
+    public rank: number = 0;
+    public gamesTogether: number = 0;
     public favoriteGamemode: number = 0;
     public favoriteMap: string = "";
 

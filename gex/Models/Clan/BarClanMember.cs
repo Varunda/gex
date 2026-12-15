@@ -31,5 +31,17 @@ namespace gex.Models.Clan {
         [ColumnMapping("favorite_gamemode")]
         public byte FavoriteGamemode { get; set; }
 
+        [ColumnMapping("last_clan_match")]
+        public DateTime LastClanMatch { get; set; }
+
+        [ColumnMapping("visible")]
+        public bool Visible { get; set; }
+
+        [ColumnMapping("rating")]
+        public double Rating { get; set; }
+
+        [ColumnMapping("rating_gamemode")]
+        public byte RatingGamemode { get; set; }
+
     }
 }

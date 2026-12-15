@@ -1,8 +1,10 @@
 ﻿using Dapper.ColumnMapper;
 using gex.Common.Code;
+using System.Diagnostics;
 
 namespace gex.Common.Models.Match {
 
+    [DebuggerDisplay("BarMatchPlayer UserID={UserID} Name={Name} TeamID={TeamID} AllyTeamID={AllyTeamID}")]
     [DapperColumnsMapped]
     public class BarMatchPlayer {
 

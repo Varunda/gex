@@ -225,6 +225,14 @@
     text-shadow: 2px 2px 2px #000000;
 }
 
+.text-win {
+    color: var(--bs-success-text-emphasis);
+}
+
+.text-loss {
+    color: var(--bs-danger-text-emphasis);
+}
+
 .remove-container-padding {
     padding-left: 0 !important;
     padding-right: 0 !important;
@@ -362,4 +370,9 @@
   visibility: visible;
   opacity: 1;
   transition: opacity .15s;
+}
+
+
+small .ph {
+    font-size: 0.6rem;
 }

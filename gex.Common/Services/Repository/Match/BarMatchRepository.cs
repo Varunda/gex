@@ -104,7 +104,7 @@ namespace gex.Common.Services.Repository.Match {
                 });
             }
 
-            _Logger.LogTrace($"loaded matches by ids [count={IDs.Count()}] [cache={cacheMs}ms] [db={dbMs}ms]");
+            //_Logger.LogTrace($"loaded matches by ids [count={IDs.Count()}] [cache={cacheMs}ms] [db={dbMs}ms]");
 
             return matches;
         }

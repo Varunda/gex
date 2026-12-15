@@ -8,5 +8,7 @@ namespace gex.Models.Queues {
 
         public List<long> UserIDs { get; set; } = [];
 
+        public bool Force { get; set; } = false;
+
     }
 }

@@ -24,5 +24,10 @@ namespace gex.Models.Queues {
         /// </summary>
         public bool SkipWebhook { get; set; } = false;
 
+        /// <summary>
+        ///     will any clan updates be skipped?
+        /// </summary>
+        public bool SkipClanUpdate { get; set; } = false;
+
     }
 }

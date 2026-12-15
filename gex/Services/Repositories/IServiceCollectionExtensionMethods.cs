@@ -47,6 +47,7 @@ namespace gex.Services.Repositories {
             services.AddSingleton<ApmTournamentRepository>();
             services.AddSingleton<BarTweakEntryRepository>();
             services.AddSingleton<BarWidgetIgnoredHashRepository>();
+            services.AddSingleton<BarClanDiscoveryRepository>();
 
             // user stats
             services.AddSingleton<BarUserRepository>();

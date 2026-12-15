@@ -1,4 +1,5 @@
-﻿using gex.Common.Code.Constants;
+﻿using gex.Common.Code;
+using gex.Common.Code.Constants;
 using gex.Common.Models;
 using gex.Common.Models.Bar;
 using gex.Common.Models.Match;
@@ -8,10 +9,12 @@ using gex.Common.Services.Parser;
 using gex.Common.Services.Repositories;
 using gex.Common.Services.Repository;
 using gex.Common.Services.Repository.Match;
+using gex.Models.Clan;
 using gex.Models.Options;
 using gex.Models.Queues;
 using gex.Services.Db;
 using gex.Services.Db.Bar;
+using gex.Services.Db.Clan;
 using gex.Services.Db.Match;
 using gex.Services.Db.UserStats;
 using gex.Services.Queues;
@@ -19,6 +22,7 @@ using gex.Services.Repositories;
 using gex.Services.Util;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using OpenSkillSharp.Util;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -46,12 +50,15 @@ namespace gex.Services.Hosted.QueueProcessor {
         private readonly IBarMatchPlayerWidgetDb _PlayerWidgetDb;
         private readonly BarMatchProcessingRepository _ProcessingRepository;
         private readonly BarDemofileParser _Parser;
+        private readonly BarClanDiscoveryRepository _ClanDiscoveryRepository;
+        private readonly BarClanMemberDb _ClanMemberDb;
 
         private readonly BaseQueue<HeadlessRunQueueEntry> _HeadlessRunQueue;
         private readonly BaseQueue<MapStatUpdateQueueEntry> _MapStatUpdateQueue;
         private readonly BaseQueue<UserMapStatUpdateQueueEntry> _UserMapStatUpdateQueue;
         private readonly BaseQueue<UserFactionStatUpdateQueueEntry> _FactionStatUpdateQueue;
         private readonly BaseQueue<MatchProcessingWebhookQueueEntry> _WebhookQueue;
+        private readonly BaseQueue<BarClanMemberUpdateQueueEntry> _ClanUpdateQueue;
         private readonly BarTweakEntryNeedsUpdateDb _TweakNeedsUpdateDb;
 
         private readonly IOptions<FileStorageOptions> _Options;
@@ -72,7 +79,8 @@ namespace gex.Services.Hosted.QueueProcessor {
             IBarMatchTextPingDb textPingDb, IOptions<FocusPlayerModeOptions> focusUserOptions,
             BaseQueue<MatchProcessingWebhookQueueEntry> webhookQueue, IOptions<InstanceOptions> instanceOptions,
             BarMatchTeamRepository matchTeamRepository, IBarMatchPlayerWidgetDb playerWidgetDb,
-            BarTweakEntryNeedsUpdateDb tweakNeedsUpdateDb)
+            BarTweakEntryNeedsUpdateDb tweakNeedsUpdateDb, BaseQueue<BarClanMemberUpdateQueueEntry> clanUpdateQueue,
+            BarClanDiscoveryRepository clanDiscoveryRepository, BarClanMemberDb clanMemberDb)
         : base("game_replay_parse_queue", factory, queue, serviceHealthMonitor) {
 
             _ProcessingRepository = processingRepository;
@@ -99,6 +107,9 @@ namespace gex.Services.Hosted.QueueProcessor {
             _MatchTeamRepository = matchTeamRepository;
             _PlayerWidgetDb = playerWidgetDb;
             _TweakNeedsUpdateDb = tweakNeedsUpdateDb;
+            _ClanUpdateQueue = clanUpdateQueue;
+            _ClanDiscoveryRepository = clanDiscoveryRepository;
+            _ClanMemberDb = clanMemberDb;
         }
 
         protected override async Task<bool> _ProcessQueueEntry(GameReplayParseQueueEntry entry, CancellationToken cancel) {
@@ -220,6 +231,27 @@ namespace gex.Services.Hosted.QueueProcessor {
                         }, cancel);
                     } catch (Exception ex) {
                         _Logger.LogError(ex, $"failed to upsert tweak needs update [day={parsed.StartTime.Date:u}] [gameID={parsed.ID}]");
+                    }
+                }
+
+                if (entry.SkipClanUpdate == false) {
+                    List<BarClanDiscoveryEntry> discs = await _ClanDiscoveryRepository.GetEntries(cancel);
+
+                    foreach (BarMatchPlayer player in parsed.Players) {
+                        string? clanTag = ClanNameExtractor.GetClanName(player.Name)?.ToLower();
+                        if (clanTag != null) {
+                            List<long> userIDs = discs.Where(iter => iter.Tag.ToLower() == clanTag)
+                                .Select(iter => iter.UserID).ToList();
+
+                            if (userIDs.Count > 0) {
+                                _ClanUpdateQueue.Queue(new BarClanMemberUpdateQueueEntry() {
+                                    ClanID = clanTag,
+                                    UserIDs = userIDs
+                                });
+                            }
+                        } else {
+                            await _ClanMemberDb.DeleteByUserID(player.UserID, cancel);
+                        }
                     }
                 }
             }

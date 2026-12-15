@@ -45,6 +45,7 @@ namespace gex.Controllers.Api {
         private readonly BaseQueue<LobbyMessage> _LobbyMessageQueue;
         private readonly BaseQueue<BattleStatusUpdateQueueEntry> _BattleStatusUpdateQueue;
         private readonly BaseQueue<MatchProcessingWebhookQueueEntry> _WebhookQueue;
+        private readonly BaseQueue<BarClanMemberUpdateQueueEntry> _ClanUpdateQueue;
 
         public HealthApiController(ILogger<HealthApiController> logger, IMemoryCache cache,
             BaseQueue<AppDiscordMessage> discordQueue, BaseQueue<HeadlessRunQueueEntry> headlessRunQueue,
@@ -55,7 +56,7 @@ namespace gex.Controllers.Api {
             BaseQueue<HeadlessRunStatus> headlessRunStatusQueue, HeadlessRunStatusRepository headlessRunStatusRepository,
             BaseQueue<MapStatUpdateQueueEntry> mapStatUpdateQueue, BaseQueue<SubscriptionMessageQueueEntry> subscriptionQueue,
             BaseQueue<LobbyMessage> lobbyMessageQueue, BaseQueue<BattleStatusUpdateQueueEntry> battleStatusUpdateQueue,
-            BaseQueue<MatchProcessingWebhookQueueEntry> webhookQueue) {
+            BaseQueue<MatchProcessingWebhookQueueEntry> webhookQueue, BaseQueue<BarClanMemberUpdateQueueEntry> clanUpdateQueue) {
 
             _Logger = logger;
             _Cache = cache;
@@ -75,6 +76,7 @@ namespace gex.Controllers.Api {
             _LobbyMessageQueue = lobbyMessageQueue;
             _BattleStatusUpdateQueue = battleStatusUpdateQueue;
             _WebhookQueue = webhookQueue;
+            _ClanUpdateQueue = clanUpdateQueue;
         }
 
         /// <summary>
@@ -146,6 +148,7 @@ namespace gex.Controllers.Api {
                     _MakeCount("lobby_message_queue", _LobbyMessageQueue),
                     _MakeCount("battle_status_queue", _BattleStatusUpdateQueue),
                     _MakeCount("webhook_processing_queue", _WebhookQueue),
+                    _MakeCount("clan_update_queue", _ClanUpdateQueue),
                 ];
 
                 foreach (string service in _ServiceHealthMonitor.GetServices()) {

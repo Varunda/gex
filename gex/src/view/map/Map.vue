@@ -1,9 +1,9 @@
 <template>
     <div class="container">
         <div class="alert alert-info text-center">
-            <span class="bi bi-cone text-warning"></span>
+            <span class="ph-fill ph-barricade text-warning"></span>
             This page is a heavy work in progress
-            <span class="bi bi-cone text-warning"></span>
+            <span class="ph-fill ph-barricade text-warning"></span>
         </div>
 
         <div v-if="barMap.state == 'idle'"></div>

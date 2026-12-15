@@ -1,5 +1,6 @@
 ﻿using Dapper.ColumnMapper;
 using gex.Common.Code;
+using System;
 
 namespace gex.Models.Clan {
 
@@ -14,6 +15,15 @@ namespace gex.Models.Clan {
 
         [ColumnMapping("play_count")]
         public int PlayCount { get; set; }
+
+        [ColumnMapping("win_count")]
+        public int WinCount { get; set; }
+
+        [ColumnMapping("loss_count")]
+        public int LossCount { get; set; }
+
+        [ColumnMapping("last_played")]
+        public DateTime LastPlayed { get; set; }
 
     }
 }

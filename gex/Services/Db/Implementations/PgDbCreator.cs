@@ -80,6 +80,8 @@ namespace gex.Services.Db.Implementations {
             SqlMapper.AddTypeHandler(new DapperSqlMappers.JsonbHandler());
             SqlMapper.AddTypeHandler(new DapperSqlMappers.MapSymmetryAxisHandler());
             SqlMapper.AddTypeHandler(new DapperSqlMappers.HashSetStringHandler());
+            SqlMapper.AddTypeHandler(new DapperSqlMappers.ListLongHandle());
+            SqlMapper.AddTypeHandler(new DapperSqlMappers.ListStringHandle());
         }
 
         /// <summary>

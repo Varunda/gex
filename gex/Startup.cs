@@ -17,6 +17,7 @@ using gex.Services.Db.Readers;
 using gex.Services.Discord;
 using gex.Services.Hosted;
 using gex.Services.Hosted.Startup;
+using gex.Services.ImageGenerator;
 using gex.Services.Lobby;
 using gex.Services.Metrics;
 using gex.Services.Migrations;
@@ -42,6 +43,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
 using Microsoft.OpenApi.Models;
 using NReco.Logging.File;
+using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -351,6 +353,7 @@ namespace gex {
             services.AddStorageServices();
             services.AddUtilServices();
             services.AddGexSearchServices();
+            services.AddImageGenerators();
 
             // util
             services.AddSingleton<PathEnvironmentService>();
@@ -517,7 +520,7 @@ namespace gex {
 
                 endpoints.MapControllerRoute(
                     name: "clan",
-                    pattern: "/clan/{clanID}",
+                    pattern: "/clan/{clanID}/{*.}",
                     defaults: new { controller = "Home", action = "Clan" }
                 );
 

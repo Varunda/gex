@@ -49,7 +49,7 @@
                                     ({{perm.permission}})
                                 </span>
                             </span>
-                            <span class="bi-x"></span>
+                            <span class="ph ph-x"></span>
                         </div>
 
                         <div class="list-group-item list-group-item-dark">
@@ -73,7 +73,7 @@
                                     ({{perm.id}})
                                 </span>
                             </span>
-                            <span class="bi-plus"></span>
+                            <span class="ph ph-plus"></span>
                         </div>
 
                         <div v-if="permissionsNotGranted.length == 0" class="list-group-item text-muted">

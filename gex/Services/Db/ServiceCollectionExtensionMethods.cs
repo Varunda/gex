@@ -95,6 +95,8 @@ namespace gex.Services.Db {
             services.AddSingleton<BarClanDiscoveryDb>();
             services.AddSingleton<BarClanMemberDb>();
             services.AddSingleton<BarClanFavoriteMapDb>();
+            services.AddSingleton<BarClanActivityDb>();
+            services.AddSingleton<BarClanMatchDb>();
 
             // other
             services.AddSingleton<GameVersionUsageDb>();

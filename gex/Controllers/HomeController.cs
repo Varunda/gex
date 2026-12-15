@@ -439,7 +439,7 @@ namespace gex.Controllers {
             return View();
         }
 
-        public async Task<IActionResult> Clan(string clanID, CancellationToken cancel) {
+        public async Task<IActionResult> Clan(string clanID, [FromQuery] bool embed = false, CancellationToken cancel = default) {
             try {
                 string? ogDesc = null;
 
@@ -455,6 +455,12 @@ namespace gex.Controllers {
                 ViewBag.OgDescription = ogDesc;
             } catch (Exception ex) {
                 _Logger.LogError(ex, $"failed to generate og:description for clan [clanID={clanID}]");
+            }
+
+            if (embed == true) {
+                ViewBag.EmbedImage = true;
+                ViewBag.ClanID = clanID;
+                ViewBag.HideLogo = true;
             }
 
             return View();

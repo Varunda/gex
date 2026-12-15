@@ -4,11 +4,11 @@
             :data-bs-content="text"
             :data-bs-html="AllowHtml">
 
-        <span v-if="icon != null" :class="'bi-' + icon">
+        <span v-if="icon != null" :class="'ph ph-' + icon">
 
         </span>
 
-        <span v-else class="bi-question-lg"></span>
+        <span v-else class="ph-bold ph-question-mark"></span>
     </span>
 
 </template>

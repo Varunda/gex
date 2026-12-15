@@ -12,8 +12,20 @@ export class BarClanApi extends ApiWrapper<BarClan> {
         return BarClanApi.get().readList(`/api/clan`, BarClan.parse);
     }
 
-    public static getClan(clanId: string): Promise<Loading<ApiBarClan>> {
-        return BarClanApi.get().readSingle(`/api/clan/${clanId}?includeMembers=true&includeUsers=true&includeFavoriteMaps=true`, ApiBarClan.parse);
+    public static getClan(clanID: string): Promise<Loading<ApiBarClan>> {
+        return BarClanApi.get().readSingle(`/api/clan/${clanID}?includeMembers=true&includeUsers=true&includeFavoriteMaps=true&includeActivity=true&matchesToInclude=10000`, ApiBarClan.parse);
+    }
+
+    public static getAllMatches(clanID: string): Promise<Loading<ApiBarClan>> {
+        return BarClanApi.get().readSingle(`/api/clan/${clanID}?matchesToInclude=10000`, ApiBarClan.parse);
+    }
+
+    public static toggleForceVisible(clanID: string): Promise<Loading<void>> {
+        return BarClanApi.get().post(`/api/clan/${clanID}/toggle-force-visible`);
+    }
+
+    public static queueUpdate(clanID: string): Promise<Loading<void>> {
+        return BarClanApi.get().post(`/api/clan/${clanID}/queue-update`);
     }
 
 }

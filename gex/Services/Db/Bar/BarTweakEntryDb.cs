@@ -141,8 +141,11 @@ namespace gex.Services.Db.Bar {
                 byte[] decoded;
                 try {
                     decoded = Base64Url.DecodeFromChars(entry.Base64.AsSpan());
+                } catch (FormatException) {
+                    _Logger.LogWarning($"failed to decode base64 tweak [base64={entry.Base64}]");
+                    continue;
                 } catch (Exception ex) {
-                    _Logger.LogError(ex, $"failed to decode base64 tweak");
+                    _Logger.LogError(ex, $"exception during decode of base64 tweak [base64={entry.Base64}]");
                     continue;
                 }
 

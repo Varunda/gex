@@ -12,7 +12,7 @@
             </span>
 
             <span v-if="ShowDebug">
-                team id {{ team.teamID }}, player id {{ players[0].playerID }}
+                team id {{ team.teamID }}, player id {{ players[0].playerID }}, user id {{ players[0].userID }}
             </span>
         </a>
 
@@ -67,7 +67,7 @@
                 <a :href="'/user/' + player.userID" style="text-decoration: none;" target="_blank" ref="nofollow">
                     {{ player.username }}
                     <span v-if="ShowDebug">
-                        player ID {{ player.playerID }}, team ID {{ player.teamID }}
+                        player ID {{ player.playerID }}, team ID {{ player.teamID }}, user ID {{ player.userID }}
                     </span>
                 </a>
                 <span class="text-align-end">

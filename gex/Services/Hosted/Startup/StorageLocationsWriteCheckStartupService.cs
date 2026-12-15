@@ -70,6 +70,11 @@ namespace gex.Services.Hosted.Startup {
                 error = true;
             }
 
+            if (string.IsNullOrEmpty(_Options.Value.EmbedLocation)) {
+                _Logger.LogError("the option 'EmbedLocation' was an empty string or unset. Is this set in env.json?");
+                error = true;
+            }
+
             if (error == true) {
                 throw new Exception($"one or more storage locations were not set. logs above will contain more info");
             }
@@ -81,6 +86,7 @@ namespace gex.Services.Hosted.Startup {
             await _TestFile(_Options.Value.WebImageLocation, cancel);
             await _TestFile(_Options.Value.GitHubDataLocation, cancel);
             await _TestFile(_Options.Value.MapLocation, cancel);
+            await _TestFile(_Options.Value.EmbedLocation, cancel);
 
             _Logger.LogInformation($"write test complete!");
         }

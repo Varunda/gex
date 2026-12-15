@@ -47,10 +47,10 @@
                 </span>
             </span>
 
-            <span v-if="match.isBadGameVersion == true" class="bi bi-exclamation-octagon-fill text-danger"
+            <span v-if="match.isBadGameVersion == true" class="ph-fill ph-warning-octagon text-danger"
                 title="This match is for a bad version and cannot be processed"></span>
 
-            <span v-else-if="match.processing == null || match.processing.actionsParsed == null" class="bi bi-cone text-warning"
+            <span v-else-if="match.processing == null || match.processing.actionsParsed == null" class="ph-fill ph-traffic-cone text-warning"
                 title="This match has not been fully processed!"></span>
         </div>
     </div>

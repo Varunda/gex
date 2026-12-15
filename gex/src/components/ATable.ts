@@ -43,6 +43,7 @@ interface Filter {
     method: string;
     type: string;
     field: string;
+    splitSpace: boolean;
 
     source: undefined | FilterKeyValue[];
     sourceKey: string | undefined;
@@ -242,6 +243,7 @@ export const ATable = Vue.extend({
                 colClass: colClass,
                 field: "",
                 value: "",
+                splitSpace: false,
                 source: undefined,
                 sourceKey: undefined,
                 sourceValue: undefined,
@@ -260,6 +262,7 @@ export const ATable = Vue.extend({
             filter.vnode = filterNode;
 
             filter.width = (filterNode.componentOptions!.propsData as any).MaxWidth;
+            filter.splitSpace = (filterNode.componentOptions!.propsData as any).SplitSpace;
 
             // Validate type prop
             filter.type = (filterNode.componentOptions!.propsData as any).type;
@@ -1384,8 +1387,27 @@ export const ATable = Vue.extend({
                     if (iter.selectedCondition == "equals") {
                         return ((elem: any) => elem[iter.field] == iter.value);
                     } else if (iter.selectedCondition == "contains") {
+                        let values: string[] = [ iter.value.toLowerCase() ];
+                        if (iter.splitSpace == true) {
+                            values = [ ...(iter.value as string).split(" ").map(iter => iter.toLowerCase()) ];
+                        }
+
+                        for (const v of values) {
+
+                        }
+
                         const valueLower: string = iter.value.toLowerCase();
-                        return ((elem: any) => elem[iter.field]?.toLowerCase().indexOf(valueLower) > -1);
+                        return ((elem: any): boolean => {
+
+                            for (const v of values) {
+                                if (elem[iter.field]?.toLowerCase().indexOf(v) == -1) {
+                                    return false;
+                                }
+                            }
+
+                            return true;
+                            //return elem[iter.field]?.toLowerCase().indexOf(valueLower) > -1
+                        });
                     } else if (iter.selectedCondition == "empty") {
                         return ((elem: any) => !elem[iter.field])
                     } else if (iter.selectedCondition == "not_empty") {
@@ -1686,7 +1708,8 @@ const AFilter = Vue.extend({
         MaxWidth: { type: String, required: false, default: undefined },
         source: { type: Object, required: true },
         SourceKey: { type: String, required: false },
-        SourceValue: { type: String, required: false }
+        SourceValue: { type: String, required: false },
+        SplitSpace: { type: Boolean, required: false, default: false }
     },
     template: `<div></div>`
 });

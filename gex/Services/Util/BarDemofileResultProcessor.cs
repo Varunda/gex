@@ -243,6 +243,9 @@ namespace gex.Services.Util {
                 if (ignoredWidgets.FirstOrDefault(iter => iter.Hash == widget.Hash) != null) {
                     continue;
                 }
+                if (widget.Hash == "nil") {
+                    continue;
+                }
 
                 await _WidgetRepository.Upsert(widget, cancel);
             }

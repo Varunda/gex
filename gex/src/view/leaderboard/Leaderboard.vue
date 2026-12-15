@@ -39,15 +39,15 @@
                         <tr v-for="(entry, index) in group.entries" :key="entry.userID">
                             <td>
                                 <span v-if="index + 1 == 1">
-                                    <span class="bi bi-trophy-fill" style="color: var(--bs-yellow)"></span>
+                                    <span class="ph-fill ph-trophy" style="color: var(--bs-yellow)"></span>
                                     1st
                                 </span>
                                 <span v-else-if="index + 1 == 2">
-                                    <span class="bi bi-trophy-fill" style="color: silver"></span>
+                                    <span class="ph-fill ph-trophy" style="color: silver"></span>
                                     2nd
                                 </span>
                                 <span v-else-if="index + 1 == 3">
-                                    <span class="bi bi-trophy-fill" style="color: coral"></span>
+                                    <span class="ph-fill ph-trophy" style="color: coral"></span>
                                     3rd
                                 </span>
                                 <span v-else>

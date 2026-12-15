@@ -1,8 +1,8 @@
 ﻿<template>
     <div class="list-group-item pl-2 pr-0 pt-1 pb-0 border-right-0 rounded-0 text-dark" :style="{ 'background-color': colors[item.depth] }">
-        <span class="bi-chevron-right d-table-cell" v-if="children.length > 0 && opened == false"></span>
-        <span class="bi-chevron-down d-table-cell" v-if="children.length > 0 && opened == true"></span>
-        <span class="bi-dash d-table-cell" v-if="children.length == 0"></span>
+        <span class="ph ph-caret-right d-table-cell" v-if="children.length > 0 && opened == false"></span>
+        <span class="ph ph-caret-down d-table-cell" v-if="children.length > 0 && opened == true"></span>
+        <span class="ph ph-dash d-table-cell" v-if="children.length == 0"></span>
 
         <span @click="clicked" class="d-table-cell w-100 pl-2">
             {{item.key || "root"}}

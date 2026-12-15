@@ -64,7 +64,7 @@
                             <span class="flex-grow-1">
                                 {{group.name}}
                             </span>
-                            <span class="bi-x"></span>
+                            <span class="ph ph-x"></span>
                         </div>
 
                         <div v-if="groupsOfAccount.length == 0" class="list-group-item text-muted">
@@ -84,7 +84,7 @@
                                     ({{group.groupID}})
                                 </span>
                             </span>
-                            <span class="bi-plus"></span>
+                            <span class="ph ph-plus"></span>
                         </div>
                     </div>
                 </div>

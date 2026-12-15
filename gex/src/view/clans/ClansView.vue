@@ -5,7 +5,8 @@
         </div>
 
         <div class="alert alert-info text-center">
-            Because clans are not recognized by the game, clans come from player names, and represent a best guess
+            Clans represent a best guess of who is in a clan, and clan data is not 100% accurate.
+            <a href="/faq#clan-accuracy" target="_blank" ref="nofollow">Learn more.</a>
         </div>
 
         <a-table :entries="clans" 

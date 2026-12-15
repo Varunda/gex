@@ -42,5 +42,10 @@
         /// </summary>
         public string MapLocation { get; set; } = "";
 
+        /// <summary>
+        ///     where cached embed images are stored
+        /// </summary>
+        public string EmbedLocation { get; set; } = "";
+
     }
 }

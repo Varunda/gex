@@ -17,5 +17,11 @@ namespace gex.Models.Api {
 
         public List<BarClanFavoriteMap> FavoriteMaps { get; set; } = [];
 
+        public List<BarClanActivityEntry> Activity { get; set; } = [];
+
+        public List<BarClanMatch> Matches { get; set; } = [];
+
+        public List<BarClan> MatchOpposingClans { get; set; } = [];
+
     }
 }
