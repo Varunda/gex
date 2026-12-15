@@ -48,6 +48,7 @@ namespace gex.Services.Hosted {
             services.AddHostedService<MapParseCacheUpdatePeriodicService>();
             services.AddHostedService<UserSkillPercentileUpdatePeriodicServer>();
             services.AddHostedService<BarTweakEntryNeedsUpdatePeriodicService>();
+            services.AddHostedService<ClanRankUpdatePeriodicService>();
         }
 
         public static void AddBackgroundServices(this IServiceCollection services) {
