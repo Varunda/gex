@@ -13,7 +13,7 @@ Vue.filter("timeAgoRelative", (date: Date | number): string => {
 	const months = now.diff(m, "months").as("months") % 12;
 
 	if (years >= 1) {
-		return `${years.toFixed(0)}Y ${months.toFixed(0)}M ago`;
+		return `${Math.floor(years).toFixed(0)}Y ${months.toFixed(0)}M ago`;
 	}
 
 	const days = Math.floor(now.diff(m, "days").as("days"));
