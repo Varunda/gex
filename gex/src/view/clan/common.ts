@@ -5,6 +5,7 @@ import { BasicBarUser } from "model/BarUser";
 import { BarClanMatch } from "model/clan/BarClanMatch";
 import { BarClanMember } from "model/clan/BarClanMember";
 import { BarClanActivityEntry } from "model/clan/BarClanActivityEntry";
+import { GamemodeUtil } from "util/Gamemode";
 
 export type BarClanMatchView = BarClanMatch & {
     memberUsers: BasicBarUser[],
@@ -36,6 +37,10 @@ export class Common {
     public static getPairings(clan: ApiBarClan): ClanPairing[] {
         const map: Map<string, ClanPairing> = new Map();
         for (const match of clan.matches) {
+            if (match.gamemode == GamemodeUtil.DUEL || match.gamemode == GamemodeUtil.FFA) {
+                continue;
+            }
+
             const key = [...match.memberIDs].sort((a, b) => a - b).join(".");
 
             const members: BasicBarUser[] = clan.memberUsers.filter(iter => match.memberIDs.indexOf(iter.userID) > -1);
@@ -69,6 +74,10 @@ export class Common {
         const mapMap: Map<string, Map<string, number>> = new Map();
 
         for (const match of clan.matches) {
+            if (match.gamemode == GamemodeUtil.DUEL || match.gamemode == GamemodeUtil.FFA) {
+                continue;
+            }
+
             for (const oppClan of match.opponentClans) {
                 const entry: ClanMatchup = map.get(oppClan) ?? {
                     clanID: oppClan,
