@@ -12,7 +12,7 @@
                             {{ mostUsed.name }}
                         </div>
 
-                        <img :src="'/image-proxy/UnitPic?defName=' + mostUsed.defName" height="128" width="128" :title="mostUsed.name" style="border-radius: 0.5rem 0.5rem 0 0;">
+                        <unit-pic :name="mostUsed.defName" :size="128" style="border-radius: 0.5rem 0.5rem 0 0;"></unit-pic>
                         <div>
                             <div>
                                 {{ mostUsed.produced }} made

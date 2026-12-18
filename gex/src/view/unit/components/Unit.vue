@@ -5,7 +5,7 @@
 
         <div class="d-flex text-center justify-content-center mb-3">
             <div class="me-3">
-                <img :src="'/image-proxy/UnitPic?defName=' + ApiUnit.definitionName" height="86" width="86" :title="ApiUnit.displayName" style="border-radius: 0.5rem;">
+                <unit-pic :name="ApiUnit.definitionName" :size="86" style="border-radius: 0.5rem;" :title="ApiUnit.displayName"></unit-pic>
             </div>
 
             <div>
@@ -267,6 +267,7 @@
 
     import InfoHover from "components/InfoHover.vue";
     import UnitIcon from "components/app/UnitIcon.vue";
+    import UnitPic from "components/app/UnitPic.vue";
 
     import { ApiBarUnit, BarShieldData, BarUnit, BarUnitCarrierData, BarUnitFeatureDefinition, BarUnitWeapon, BarWeaponDefinition } from "model/BarUnit";
 
@@ -643,7 +644,8 @@
         },
 
         components: {
-            InfoHover, Cell, Header, UnitIcon, DamageType
+            InfoHover, Cell, Header, UnitIcon, DamageType,
+            UnitPic
         }
     })
     export default Unit;

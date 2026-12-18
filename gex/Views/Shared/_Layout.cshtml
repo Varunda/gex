@@ -48,9 +48,12 @@
     -->
     <link rel="stylesheet" href="~/css/tribute-container.css" />
 
-    @if (ViewBag.HideIconAtlas != true)
-    {
+    @if (ViewBag.HideIconAtlas != true) {
         <link rel="stylesheet" href="/image-proxy/UnitIconAtlas.css" />
+    }
+
+    @if (ViewBag.HidePicAtlas != true) {
+        <link rel="stylesheet" href="/image-proxy/UnitPicAtlas.css" />
     }
 
     <meta property="og:url" content="https://gex.honu.pw" />
@@ -58,6 +61,14 @@
     <meta property="theme-color" content="#BF40BF" data-react-helmet="true" />
     @if (ViewBag.HideLogo != true) {
         <meta property="og:image" content="/img/logo0.png">
+    }
+
+    @if (ViewBag.OgTitle != null) {
+        <meta property="og:title" content="@ViewBag.OgTitle" />
+    }
+
+    @if (ViewBag.OgDescription != null) {
+        <meta property="og:description" content="@ViewBag.OgDescription" />
     }
 </head>
 

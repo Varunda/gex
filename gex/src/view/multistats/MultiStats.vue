@@ -172,7 +172,7 @@
                             {{ mostUsed.name }}
                         </div>
 
-                        <img :src="'/image-proxy/UnitPic?defName=' + mostUsed.defName" height="128" width="128" :title="mostUsed.name" style="border-radius: 0.5rem 0.5rem 0 0;">
+                        <unit-pic :name="mostUsed.defName" :size="128" style="border-radius: 0.5rem 0.5rem 0 0"></unit-pic>
                         <div>
                             <div>
                                 {{ mostUsed.produced | locale(0) }} made
@@ -451,7 +451,7 @@
                             {{ mostUsed.name }}
                         </div>
 
-                        <img :src="'/image-proxy/UnitPic?defName=' + mostUsed.defName" height="128" width="128" :title="mostUsed.name" style="border-radius: 0.5rem 0.5rem 0 0;">
+                        <unit-pic :name="mostUsed.defName" :size="128" style="border-radius: 0.5rem 0.5rem 0 0" :title="mostUsed.name"></unit-pic>
                         <div>
                             <div>
                                 {{ mostUsed.energyMade | compact }} E made
@@ -853,7 +853,7 @@
                         </div>
 
                         <div style="z-index: 10; position: relative; top: 50%; transform: translateY(-50%); left: 20px;">
-                            <img :src="'/image-proxy/UnitPic?defName=' + stat.defName" width="80" height="80" class="d-inline corner-img me-2"/>
+                            <unit-pic :name="stat.defName" :size="80" class="corner-img me-2"></unit-pic>
 
                             <div class="d-inline-flex flex-column align-items-start text-outline" style="vertical-align: top; max-width: calc(100% - 80px - 20px - 1rem);">
                                 <h4 class="mb-0 text-outline2">
@@ -975,10 +975,11 @@
 
     import Busy from "components/Busy.vue";
     import ATable, { ABody, AFilter, AFooter, AHeader, ACol, ARank, ATableType } from "components/ATable";
-    import UnitIcon from "components/app/UnitIcon.vue";
     import InfoHover from "components/InfoHover.vue";
     import ToggleButton from "components/ToggleButton";
     import MatchList from "components/app/MatchList.vue";
+    import UnitPic from "components/app/UnitPic.vue";
+    import UnitIcon from "components/app/UnitIcon.vue";
 
     import Toaster from "Toaster";
     import Chart, { ChartDataset, Element } from "chart.js/auto/auto.esm";
@@ -2169,7 +2170,8 @@
         components: {
             Busy, UnitIcon, InfoHover, ToggleButton,
             ATable, AHeader, ABody, AFooter, AFilter, ACol,
-            MatchList
+            MatchList,
+            UnitPic, UnitIcon
         }
     });
     export default MultiStats;

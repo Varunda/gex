@@ -7,6 +7,7 @@ using gex.Services.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,11 +23,12 @@ namespace gex.Controllers {
         private readonly AppPermissionRepository _PermissionRepository;
 
         private readonly ClanEmbedImageGenerator _ClanEmbedImageGenerator;
+        private readonly MatchEmbedImageGenerator _MatchEmbedImageGenerator;
 
         public EmbedImageController(ILogger<EmbedImageController> logger,
             IOptions<FileStorageOptions> options, ICurrentAccount currentUser,
-            AppPermissionRepository permissionRepository,
-            ClanEmbedImageGenerator clanEmbedImageGenerator) {
+            AppPermissionRepository permissionRepository, ClanEmbedImageGenerator clanEmbedImageGenerator,
+            MatchEmbedImageGenerator matchEmbedImageGenerator) {
 
             _Logger = logger;
             _Options = options;
@@ -34,6 +36,7 @@ namespace gex.Controllers {
 
             _ClanEmbedImageGenerator = clanEmbedImageGenerator;
             _PermissionRepository = permissionRepository;
+            _MatchEmbedImageGenerator = matchEmbedImageGenerator;
         }
 
         /// <summary>
@@ -52,6 +55,21 @@ namespace gex.Controllers {
             return await _Process(_ClanEmbedImageGenerator, "clan", clanID, bypassCache, cancel);
         }
 
+        /// <summary>
+        ///     get match embed image
+        /// </summary>
+        /// <param name="gameID">ID of the match</param>
+        /// <param name="bypassCache"></param>
+        /// <param name="cancel"></param>
+        /// <returns></returns>
+        [HttpGet("match/{gameID}")]
+        public async Task<IActionResult> Match(string gameID,
+            [FromQuery] bool bypassCache = false,
+            CancellationToken cancel = default
+        ) {
+
+            return await _Process(_MatchEmbedImageGenerator, "match", gameID, bypassCache, cancel);
+        }
 
         /////////////////////////////////////////////////////////////////////
         // helper methods
@@ -71,7 +89,7 @@ namespace gex.Controllers {
             }
 
             string keyS = key!.ToString()!;
-            if (_HasImage(section, keyS) == true && bypassCache == false) {
+            if (_NeedsRedraw(section, keyS) == true && bypassCache == false) {
                 return _GetReadResult(section, keyS);
             }
 
@@ -82,6 +100,15 @@ namespace gex.Controllers {
             return await _GenerateImage<T>(generator, section, key, cancel);
         }
 
+        /// <summary>
+        ///     generate an image given a generator, section and key
+        /// </summary>
+        /// <typeparam name="T">type of the key</typeparam>
+        /// <param name="generator">generator that will create the image</param>
+        /// <param name="section">section this type of image is, such as "clan"</param>
+        /// <param name="key">unique key within this section that uniquely identifies the entry</param>
+        /// <param name="cancel">cancellation token</param>
+        /// <returns></returns>
         private async Task<IActionResult> _GenerateImage<T>(AbstractImageGenerator<T> generator, string section, T key, CancellationToken cancel) {
             Result<byte[], string> ret = await generator.Generate(key, cancel);
 
@@ -98,8 +125,31 @@ namespace gex.Controllers {
             return File(image, "image/png", null, false);
         }
 
+        /// <summary>
+        ///     get the path that an image for a section and key would exist
+        /// </summary>
+        /// <param name="section"></param>
+        /// <param name="key"></param>
+        /// <returns></returns>
         private string _GetPath(string section, string key) {
             return Path.Join(_Options.Value.EmbedLocation, section, key + ".png");
+        }
+
+        /// <summary>
+        ///     check if an image needs a redraw
+        /// </summary>
+        /// <param name="section"></param>
+        /// <param name="key"></param>
+        /// <returns></returns>
+        private bool _NeedsRedraw(string section, string key) {
+            if (_HasImage(section, key) == false) {
+                return true;
+            }
+
+            string path = _GetPath(section, key);
+            FileInfo fi = new(path);
+
+            return (DateTime.UtcNow - fi.CreationTimeUtc) > TimeSpan.FromMinutes(60);
         }
 
         private IActionResult _GetReadResult(string section, string key) {

@@ -61,13 +61,12 @@ namespace gex.Services.ImageGenerator {
                 }
             }
 
-            circlePaint.Color = SKColors.White;
-            circlePaint.Color = circlePaint.Color.WithAlpha(0x80);
+            circlePaint.Color = SKColors.White.WithAlpha(0x80);
             canvas.DrawRect(0, 0, 480, 124, circlePaint);
 
             DrawText(canvas, clan.Tag, (480 / 2), -24, size: 124, align: SKTextAlign.Center);
             DrawText(canvas, $"Members: {clan.PlayerCount}", 8, 120, size: 36, color: SKColors.White, stroke: SKColors.Black);
-            DrawText(canvas, $"Rank: {clan.Rank}{clan.Rank.GetOrdinal()}", 8, 158, size: 36, color: SKColors.White, stroke: SKColors.Black);
+            DrawText(canvas, $"Rank: {clan.Rank}{clan.Rank.GetOrdinal()} / {clan.MedianSkill:F2}", 8, 158, size: 36, color: SKColors.White, stroke: SKColors.Black);
             DrawText(canvas, $"Map: {clan.FavoriteMap}", 8, 196, size: 36, color: SKColors.White, stroke: SKColors.Black);
 
             return true;

@@ -99,6 +99,7 @@ namespace gex.Services.ImageGenerator {
                 bitmap = bitmap.Resize(resize.Value, SKSamplingOptions.Default);
             }
             using SKImage img = SKImage.FromBitmap(bitmap);
+
             canvas.DrawImage(img, x, y);
             bitmap.Dispose();
         }

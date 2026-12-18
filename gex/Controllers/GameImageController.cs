@@ -1,4 +1,5 @@
 ﻿using gex.Common.Models;
+using gex.Common.Models.Bar;
 using gex.Common.Models.Map;
 using gex.Common.Models.Options;
 using gex.Common.Services.Repositories;
@@ -6,6 +7,7 @@ using gex.Common.Services.Repository;
 using gex.Common.Services.Repository.Match;
 using gex.Services.Repositories;
 using ImageMagick;
+using Microsoft.AspNetCore.Http.Timeouts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
@@ -41,6 +43,7 @@ namespace gex.Controllers {
         private readonly BarMatchTeamRepository _TeamRepository;
         private readonly BarIconTypeRepository _IconTypeRepository;
         private readonly IGithubDownloadRepository _GithubDownloader;
+        private readonly BarUnitRepository _UnitRepository;
         private readonly IMemoryCache _Cache;
 
         private const string CACHE_KEY_ICON_TYPES = "Gex.ImageProxy.IconTypes";
@@ -58,7 +61,8 @@ namespace gex.Controllers {
             IOptions<FileStorageOptions> options, IMemoryCache cache,
             BarMapRepository mapRepository, MapImageRepository mapImageRepository,
             BarIconTypeRepository iconTypeRepository, IGithubDownloadRepository githubDownloader,
-            BarMatchPlayerRepository playerRepository, BarMatchTeamRepository teamRepository) {
+            BarMatchPlayerRepository playerRepository, BarMatchTeamRepository teamRepository,
+            BarUnitRepository unitRepository) {
 
             _Logger = logger;
 
@@ -70,6 +74,7 @@ namespace gex.Controllers {
             _GithubDownloader = githubDownloader;
             _PlayerRepository = playerRepository;
             _TeamRepository = teamRepository;
+            _UnitRepository = unitRepository;
         }
 
         /// <summary>
@@ -214,6 +219,7 @@ namespace gex.Controllers {
         /// <param name="cancel">cancellation token</param>
         /// <returns></returns>
         [ResponseCache(Duration = 60 * 60 * 24, VaryByQueryKeys = ["color"])] // 24 hours
+        [RequestTimeout(1000 * 5)]
         public async Task<IActionResult> UnitIconAtlas([FromQuery] int? color, CancellationToken cancel = default) {
             if (color != null && (await _TeamRepository.GetUniqueColors(cancel)).Contains(color.Value) == false) {
                 color = null;
@@ -380,6 +386,74 @@ namespace gex.Controllers {
         }
 
         /// <summary>
+        ///     get the unit pic atlas, where all unit pictures are on th
+        /// </summary>
+        /// <param name="cancel"></param>
+        /// <returns></returns>
+        [HttpGet("image-proxy/UnitPicAtlas.jpg")]
+        public async Task<IActionResult> UnitPicAtlas(CancellationToken cancel) {
+            string picDir = Path.Join(_Options.Value.WebImageLocation, "pics");
+            Directory.CreateDirectory(picDir);
+
+            string atlasPath = Path.Join(picDir, "atlas.jpg");
+
+            if (System.IO.File.Exists(atlasPath) == false) {
+                await _CreateUnitPicAtlasFiles(cancel);
+            }
+
+            if (System.IO.File.Exists(atlasPath) == false) {
+                return StatusCode(500, $"failed to find atlas.png after calling create");
+            }
+
+            byte[] img = await System.IO.File.ReadAllBytesAsync(atlasPath, cancel);
+            byte[] md5 = MD5.HashData(img);
+            string etag = string.Join("", md5.Select(iter => iter.ToString("x2")));
+
+            return File(
+                img, "image/jpg", $"atlas.png", lastModified: null,
+                entityTag: new EntityTagHeaderValue($"\"{etag}\""), enableRangeProcessing: false
+            );
+        }
+
+        [HttpGet("image-proxy/UnitPicAtlas.json")]
+        public async Task<IActionResult> UnitPicAtlasJson(CancellationToken cancel = default) {
+            string path = Path.Join(_Options.Value.WebImageLocation, "pics", "atlas.json");
+            if (System.IO.File.Exists(path) == false) {
+                await _CreateUnitPicAtlasFiles(cancel);
+            }
+
+            if (System.IO.File.Exists(path) == false) {
+                return StatusCode(500, $"failed to find atlas.json after calling create");
+            }
+
+            FileStream fs = System.IO.File.OpenRead(path);
+            return File(fs, "application/json");
+        }
+
+        /// <summary>
+        ///     get the CSS of the unit icon atlas
+        /// </summary>
+        /// <param name="cancel"></param>
+        /// <returns></returns>
+        [HttpGet("image-proxy/UnitPicAtlas.css")]
+        public async Task<IActionResult> UnitPicAtlasCss(CancellationToken cancel = default) {
+            string path = Path.Join(_Options.Value.WebImageLocation, "pics", "atlas.css");
+            if (System.IO.File.Exists(path) == false) {
+                await _CreateUnitPicAtlasFiles(cancel);
+            }
+
+            if (System.IO.File.Exists(path) == false) {
+                return StatusCode(500, $"failed to find atlas.css after calling create");
+            }
+
+            byte[] css = await System.IO.File.ReadAllBytesAsync(path, cancel);
+            byte[] md5 = MD5.HashData(css);
+            string etag = string.Join("", md5.Select(iter => iter.ToString("x2")));
+
+            return File(css, "text/css", lastModified: null, entityTag: new EntityTagHeaderValue($"\"{etag}\""));
+        }
+
+        /// <summary>
         ///     create the icon atlas and corresponding json at the same time
         /// </summary>
         /// <param name="cancel"></param>
@@ -415,6 +489,7 @@ namespace gex.Controllers {
 
             // provides a --size and --url variable that can be used to change the size in pixels
             //      and the url of the image atlas (used to load an atlas of different colors)
+            // bui: bar unit icon
             string css = $@"
                 .bui {{
                     --size: {SIZE};
@@ -476,6 +551,98 @@ namespace gex.Controllers {
         }
 
         /// <summary>
+        ///     create the unit pic atlas, css and json files
+        /// </summary>
+        /// <param name="cancel">cancellation token</param>
+        /// <returns></returns>
+        private async Task<Result<bool, string>> _CreateUnitPicAtlasFiles(CancellationToken cancel) {
+            string picDir = Path.Join(_Options.Value.WebImageLocation, "pics");
+            Directory.CreateDirectory(picDir);
+
+            string atlasPath = Path.Join(picDir, "atlas.jpg");
+            string jsonPath = Path.Join(picDir, "atlas.json");
+            string cssPath = Path.Join(picDir, "atlas.css");
+            string svgPath = Path.Join(picDir, "atlas.svg");
+
+            const uint SIZE = 128;
+            int ROW_MAX = 24;
+
+            List<string> defNames = (await _UnitRepository.GetAllNames(cancel)).Select(iter => iter.DefinitionName).Order().ToList();
+            string basePath = Path.Join(_Options.Value.GitHubDataLocation, "icons");
+
+            // this is fully generated after all unit specific pics have been added
+            string css = "";
+
+            JsonObject json = JsonSerializer.Deserialize<JsonObject>("{}")!;
+            json.Add("timestamp", DateTime.UtcNow.ToString("u"));
+
+            JsonObject data = JsonSerializer.Deserialize<JsonObject>("{}")!;
+            json.Add("data", data);
+
+            using MagickImageCollection atlas = [ new MagickImage("./wwwroot/img/blank.png") ];
+
+            for (int i = 0; i < defNames.Count; ++ i) {
+                string defName = defNames[i];
+
+                string defPath = Path.Join(picDir, defName + ".jpg");
+                
+                // if no picture exists, use the blank one instead (which is at index 0)
+                if (System.IO.File.Exists(defPath) == false) {
+                    data.Add(defName, 0);
+
+                    css += @$"
+                        .bup-{defName} {{
+                            background-position: 0px 0px;
+                        }}
+                    ";
+                    continue;
+                }
+
+                int index = atlas.Count; // +1 for the blank icon added
+                int row = index / ROW_MAX;
+
+                data.Add(defName, index * SIZE);
+
+                css += @$"
+                    .bup-{defName} {{
+                        background-position: calc(({(index % ROW_MAX) * SIZE} * var(--size) / {SIZE}) * -1px) calc(({row * SIZE} * var(--size) / {SIZE}) * -1px);
+                    }}
+                ";
+
+                MagickImage img = new(defPath);
+                img.Resize(SIZE, SIZE);
+                atlas.Add(img);
+            }
+
+            // provides a --size and --url variable that can be used to change the size in pixels
+            //      and the url of the image atlas (used to load an atlas of different colors)
+            // bup: bar unit pic
+            css = @$"
+                .bup {{
+                    --size: {SIZE};
+                    --url: url(""/image-proxy/UnitPicAtlas.jpg"");
+                    width: calc(var(--size) * 1px);
+                    height: calc(var(--size) * 1px);
+                    display: inline-block;
+                    background-image: var(--url);
+                    background-size: calc(var(--size) / {SIZE} * {Math.Min(ROW_MAX, atlas.Count + 1)} * {SIZE} * 1px) calc({(atlas.Count / ROW_MAX + 1)} * var(--size) * 1px);
+                    background-repeat: no-repeat;
+                }}" + css;
+
+            using IMagickImage<ushort> atlasOutput = atlas.Montage(new MontageSettings() {
+                Geometry = new MagickGeometry(SIZE, SIZE),
+                BackgroundColor = MagickColors.None,
+                TileGeometry = new MagickGeometry((uint)(Math.Min(atlas.Count, ROW_MAX)), (uint)((atlas.Count / ROW_MAX) + 1)),
+            });
+
+            await atlasOutput.WriteAsync(atlasPath, CancellationToken.None);
+            await System.IO.File.WriteAllTextAsync(jsonPath, json.ToJsonString(), CancellationToken.None);
+            await System.IO.File.WriteAllTextAsync(cssPath, css, CancellationToken.None);
+
+            return true;
+        }
+
+        /// <summary>
         ///     recolor a bytes of a PNG file to another color
         /// </summary>
         /// <param name="data">PNG data</param>
@@ -488,12 +655,6 @@ namespace gex.Controllers {
 
             Dictionary<int, SKColor> cache = [];
 
-            /*
-            using MemoryStream ms = new(data);
-            using SKManagedStream sks = new(ms);
-            using SKData skData = SKData.Create(sks);
-            using SKCodec? codec = SKCodec.Create(skData);
-            */
             using SKBitmap bp = SKBitmap.Decode(data);
             SKColor[] pixels = bp.Pixels;
 

@@ -29,7 +29,7 @@
                     <h3 class="text-center mb-0">{{ cat.name }}</h3>
 
                     <div class="d-flex flex-wrap" style="gap: 0.75rem; justify-content: center;">
-                        <div v-for="unit in cat.units" :key="unit.definitionName" class="zoom-hover text-center border border-dark position-sticky" style="border-radius: 0.5rem;" @click="dumpUnit(unit.definitionName)">
+                        <div v-for="unit in cat.units" :key="unit.definitionName" class="zoom-hover text-center border border-dark position-sticky" style="border-radius: 0.5rem; height: 130px; width: 130px;" @click="dumpUnit(unit.definitionName)">
                             <div class="text-outline image-parent">
                                 {{ unit.displayName }}
                             </div>
@@ -564,7 +564,7 @@
         return `
             <div id="root-frame" class="text-light p-2" style="font-family: 'Atkitson Hyperlegible'; font-size: var(--bs-body-font-size); overflow-y: scroll; height: 100%;">
                 <div class="d-flex" style="gap: 0.5rem;">
-                    <img src="/image-proxy/UnitPic?defName=${encodeURIComponent(unit.definitionName)}" width="96" height="96">
+                    <div class="bup bup-${unit.definitionName}" style="--size: 96"></div>
 
                     <div class="d-flex flex-column">
                         <h2 class="d-inline mb-0">${unit.displayName}</h2>

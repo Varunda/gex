@@ -789,7 +789,7 @@ function widget:UnitTaken(unitID, unitDefID, oldTeamID, teamID)
     writeJson("unit_taken", {
         { "unitID", unitID },
         { "teamID", teamID },
-        { "newTeamID", newTeamID },
+        { "oldTeamID", oldTeamID },
         { "defID", unitDefID },
         { "defName", UNIT_DEF_NAMES[unitDefID] },
         { "unitX", x },

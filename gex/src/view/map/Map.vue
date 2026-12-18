@@ -63,7 +63,7 @@
             <div class="d-grid mb-3" style="grid-template-columns: 1fr auto 1fr;">
                 <div class="border border-end">
                     <h3 class="text-center">Map info</h3>
-                    <table class="table table-borderless">
+                    <table class="table table-borderless table-fixed">
                         <tr class="table-info-row">
                             <td>Size</td>
                             <td>{{ barMap.data.width }}x{{ barMap.data.height }}</td>
@@ -80,13 +80,13 @@
                         </tr>
 
                         <tr class="table-info-row">
-                            <td>Symmetry axis</td>
-                            <td>{{ mapSymmetryAxis }}</td>
+                            <td>Metal from mexes</td>
+                            <td>{{ maxMetalFromMex | locale(1) }} M/s</td>
                         </tr>
                     </table>
                 </div>
 
-                <div id="d3_canvas" style="position: sticky; width: 500px; height: 500px;" class="d-inline-block">
+                <div id="d3_canvas" style="position: sticky; width: 500px; height: 500px; justify-content: center;" class="d-flex">
                     <svg id="map-svg" :viewBox="viewboxStr"></svg>
                 </div>
 
@@ -334,7 +334,10 @@
                             <tbody>
                                 <tr v-for="lab in selectedGamemodeOpeningLabStats" :key="lab.defName">
                                     <td>
+                                        <unit-icon :name="lab.defName" :color="factionColor(lab.defName)" :size="24"></unit-icon>
+                                        <!--
                                         <img :src="'/image-proxy/UnitIcon?defName=' + lab.defName + '&color=' + factionColor(lab.defName)" height="24" width="24">
+                                    -->
                                         {{ lab.defName | defName }}
                                     </td>
                                     <td>{{ lab.countTotal | locale(0) }}</td>
@@ -428,6 +431,7 @@
     import MatchList from "components/app/MatchList.vue";
     import ToggleButton from "components/ToggleButton";
     import Collapsible from "components/Collapsible.vue";
+    import UnitIcon from "components/app/UnitIcon.vue";
 
     import MapDailyPlaysView from "./components/MapDailyPlaysView.vue";
     import MapPositionLeaderboard from "./components/MapPositionLeaderboard.vue";
@@ -513,8 +517,8 @@
                 ] as RGB[],
 
                 showStartSpotMetadata: false as boolean,
-                showMetalSpots: true as boolean,
-                showMetalSpotValue: true as boolean,
+                showMetalSpots: false as boolean,
+                showMetalSpotValue: false as boolean,
 
                 overrideCopy: {
                     map: "" as string,
@@ -606,10 +610,6 @@
 
                 this.isMapImageLoading = true;
 
-                // 1000 by 1000 square
-                // width = 1000
-                // height = 1000 / (width / height)
-
                 this.$nextTick(() => {
                     const img: HTMLImageElement | null = document.getElementById("map-dims") as HTMLImageElement | null;
 
@@ -651,7 +651,14 @@
 
                 this.imgH = (img as HTMLImageElement).naturalHeight;
                 this.imgW = (img as HTMLImageElement).naturalWidth;
-                console.log(`image is ${this.imgW} x ${this.imgH}`);
+                const ratio: number = this.imgW / this.imgH;
+                console.log(`Map> image is ${this.imgW} x ${this.imgH}, ratio=${ratio}`);
+
+                if (this.imgH > 500) {
+                    this.imgH = 500;
+                    this.imgW = 500 * ratio;
+                    console.log(`Map> capping map height to 1000 [imgW=${this.imgW}] [imgH=${this.imgH}]`);
+                }
 
                 this.svg.attr("height", this.imgH);
                 this.svg.attr("width", this.imgW);
@@ -1192,6 +1199,10 @@
                 return Array.from(map.values()).sort((a, b) => {
                     return b.count - a.count;
                 });
+            },
+
+            maxMetalFromMex: function(): number {
+                return this.metalSpotStats.reduce((acc, iter) => acc += iter.value * iter.count, 0);
             }
         },
 
@@ -1230,7 +1241,8 @@
 
         components: {
             ApiError, MatchList, ToggleButton, Collapsible,
-            MapDailyPlaysView, MapPositionLeaderboard
+            MapDailyPlaysView, MapPositionLeaderboard,
+            UnitIcon
         }
     });
     export default MapView;

@@ -24,6 +24,7 @@ export class TeamOpener {
     public buildings: OpenerEntry[] = [];
     public units: OpenerEntry[] = [];
     public playerFaction: string = "";
+    public startSpotLabel: string | null = null;
 
     public static compute(match: BarMatch, output: GameOutput): TeamOpener[] {
 
@@ -49,7 +50,8 @@ export class TeamOpener {
                 units: [],
                 name: "",
                 color: "",
-                playerFaction: ""
+                playerFaction: "",
+                startSpotLabel: null
             };
 
             const def: GameEventUnitDef | undefined = output.unitDefinitions.get(ev.definitionID);
@@ -117,6 +119,7 @@ export class TeamOpener {
             opener.name = t?.name ?? `<missing team ${teamID}>`;
             opener.color = t?.hexColor ?? "#000000";
             opener.playerFaction = t?.faction ?? `<unknown>`;
+            opener.startSpotLabel = t?.startSpotLabel ?? null;
         });
 
         return Array.from(map.values());

@@ -25,6 +25,9 @@
                         <h3 :style="{ 'color': player.color }">
                             {{ player.name }}
                             ({{ player.playerFaction }})
+                            <span v-if="player.startSpotLabel">
+                                - {{ player.startSpotLabel }}
+                            </span>
                         </h3>
 
                         <div>

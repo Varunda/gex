@@ -99,7 +99,6 @@
                     });
                 }
             });
-
         },
 
         methods: {
@@ -242,9 +241,10 @@
                     .attr("x", this.toImgX(x - size))
                     .attr("y", this.toImgZ(z - size))
                     .attr("width", `${size}px`).attr("height", `${size}px`)
+                    .style("pointer-events", "none")
                     .style("fill", this.player.color)
                     .style("stroke", color ?? this.player.color)
-                    .style("stroke-width", "1px")
+                    .style("stroke-width", "1px");
 
                 this.groupIcon.append("image")
                     .attr("x", this.toImgX(x - size))
@@ -282,46 +282,9 @@
                     return;
                 }
 
-                this.tooltip.style("left", null).style("right", null).style("top", null).style("bottom", null);
-
-                const pos = d3.pointer(ev, this.root?.node());
-
-                const scale: number = this.transform.k;
-                const x: number = this.transform.x;
-                const y: number = this.transform.y;
-
-                const left: number = -x / scale;
-                const top: number = -y / scale;
-
-                //const w: number = this.imgW / scale;
-                //const h: number = this.imgH / scale;
-                const w: number = 256 / scale;
-                const h: number = 256 / scale;
-
-                // the tooltip isn't part of the svg, so we need to calculate it's position based on the pan/zoom of the svg
-                //const posx: number = (pos[0] - left) / w * this.imgW;
-                //const posy: number = (pos[1] - top) / h * this.imgH;
-                const posx: number = (pos[0] - left) / w * 256;
-                const posy: number = (pos[1] - top) / h * 256;
-
-                //console.log(`MatchOpenerGraphic> ${this.player.teamID} pos=${pos[0].toFixed(2)},${pos[1].toFixed(2)} => ${posx.toFixed(2)},${posy.toFixed(2)} (${left.toFixed(2)},${top.toFixed(2)}) [${w.toFixed(2)},${h.toFixed(2)}]@${scale.toFixed(2)}`);
-                //if (pos[0] <= this.imgW / 2) {
-                if (pos[0] <= 128) {
-                    this.tooltip.style("left", `${posx}px`);
-                    //this.tooltip.style("left", `${-left}px`);
-                } else {
-                    this.tooltip.style("right", `${256 - posx}px`);
-                    //this.tooltip.style("right", `${this.imgW - left}px`);
-                }
-
-                //if (pos[1] <= this.imgH / 2) {
-                if (pos[1] <= 128) {
-                    this.tooltip.style("top", `${posy}px`);
-                    //this.tooltip.style("top", `${-top}px`);
-                } else {
-                    this.tooltip.style("bottom", `${256 - posy}px`);
-                    //this.tooltip.style("bottom", `${this.imgH - top}px`);
-                }
+                this.tooltip
+                    .style("left", `${ev.offsetX + 4}px`)
+                    .style("top", `${ev.offsetY + 4}px`);
             },
 
         },

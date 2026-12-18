@@ -1,18 +1,10 @@
 
 <template>
-    <!--
-    <img :src="url" :height="size" :width="size" :title="HideTitle == false ? ('Unit icon for ' + name) : undefined">
-    -->
     <div :class="cssClass" :style="cssStyle"></div>
 </template>
 
 <script lang="ts">
     import Vue from "vue";
-    import { Loading } from "Loading";
-
-    import { UnitIconAtlasOffsetApi } from "api/UnitIconAtlasOffsetApi";
-
-    import { UnitIconAtlasJson } from "model/UnitIconAtlasData";
 
     export const UnitIcon = Vue.extend({
         props: {
@@ -25,8 +17,6 @@
         data: function() {
             return {
                 id: Math.floor(Math.random() * 100000) as number,
-                //offset: 0 as number,
-                //atlasWidth: 0 as number,
             }
         },
 
@@ -48,16 +38,6 @@
                 return {
                     '--size': this.size,
                     '--url': this.url,
-                    /*
-                    'display': "inline-block",
-                    'width': `${this.size}px`,
-                    'height': `${this.size}px`,
-                    'background-image': `url("${this.url}")`,
-                    // scale to the size of the icon wanted
-                    'background-size': `${this.size / 32 * this.atlasWidth}px ${this.size}px`,
-                    'background-position': `-${this.offset * (this.size / 32)}px 0px`,
-                    'background-repeat': 'no-repeat'
-                    */
                 }
             },
 

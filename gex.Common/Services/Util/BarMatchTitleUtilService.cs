@@ -60,5 +60,41 @@ namespace gex.Common.Services.Util {
             return title;
         }
 
+        /// <summary>
+        ///     get a string that is the title of a match used for display on Discord
+        /// </summary>
+        /// <param name="match"></param>
+        /// <param name="cancel"></param>
+        /// <returns></returns>
+        public async Task<string> GetTitle(BarMatch match, CancellationToken cancel) {
+            string title;
+            if (match.PlayerCount == 2) {
+                List<BarMatchPlayer> players = await _PlayerRepository.GetByGameID(match.ID, cancel);
+
+                if (players.Count != 2) {
+                    title = $"ERROR: expected 2 players, got {players.Count} instead";
+                } else {
+                    title = $"Duel: {players[0].Name} v {players[1].Name}";
+                }
+            } else {
+                List<BarMatchAllyTeam> allyTeams = await _AllyTeamDb.GetByGameID(match.ID, cancel);
+                if (allyTeams.Count == 0) {
+                    title = $"ERROR: got 0 ally teams";
+                } else {
+                    int biggestTeam = allyTeams.Select(iter => iter.PlayerCount).Max();
+                    // FFA
+                    if (biggestTeam == 1) {
+                        title = $"{allyTeams.Count}-way FFA";
+                    } else {
+                        title = $"{(biggestTeam >= 4 ? "Large team" : "Small team")}: " + string.Join(" v ", allyTeams.Select(iter => iter.PlayerCount));
+                    }
+                }
+            }
+
+            title = $"{match.StartTime:yyyy-MM-dd}: {title} on {match.Map}";
+
+            return title;
+        }
+
     }
 }

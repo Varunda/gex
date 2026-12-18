@@ -333,6 +333,18 @@ namespace gex.Common.Services.Search {
                     }
                 }
 
+                // extra_units
+                else if (fieldName == "extra_units") {
+                    cmd += $" m.game_setting->>'experimentalextraunits' ";
+
+                    bool value = (bool)parseValue(typeof(bool), fieldValue.Token.Value, "extra_units");
+                    if (value == true) {
+                        cmd += $" = '1' ";
+                    } else {
+                        cmd += $" = '0' ";
+                    }
+                }
+
                 // player.name
                 else if (fieldName == "player.user_name") {
                     if (query.PlayerLookupCache.TryGetValue(fieldValue.Token.Value, out List<BarMatchPlayer>? players) == false || players == null) {
@@ -703,6 +715,7 @@ namespace gex.Common.Services.Search {
             { "uploaded_by", typeof(long) },
             { "player_count", typeof(int) },
             { "quantum_mode", typeof(bool) },
+            { "extra_units", typeof(bool) },
             { "downloaded", typeof(bool) },
             { "parsed", typeof(bool) },
             { "replayed", typeof(bool) },
@@ -752,6 +765,7 @@ namespace gex.Common.Services.Search {
             { "max_skill", "max_os" },
             { "quantum", "quantum_mode" },
             { "quantummode", "quantum_mode" },
+            { "extraunits", "extra_units" },
 
             // player fields
             { "player.position", "team.start_spot_label" },

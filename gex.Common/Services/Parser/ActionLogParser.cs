@@ -144,7 +144,7 @@ namespace gex.Common.Services.Parser {
                         output.UnitsCreated.Add(e);
 
                         if (pendingUnitFinished.ContainsKey(e.UnitID) == true) {
-                            Debug.Fail($"pendingUnitFinished already has the unit being made? [unitID={e.UnitID}]");
+                            _Logger.LogWarning($"pendingUnitFinished already has the unit being made? [unitID={e.UnitID}] [gameID={gameID}] [frame={e.Frame}]");
                         }
 
                         pendingUnitFinished.Add(e.UnitID, e);
@@ -173,6 +173,9 @@ namespace gex.Common.Services.Parser {
                     else if (action == GameActionType.UNIT_KILLED) {
                         GameEventUnitKilled e = Serialize<GameEventUnitKilled>(json)!;
                         output.UnitsKilled.Add(e);
+
+                        pendingUnitFinished.Remove(e.UnitID);
+
                         ev = e;
                     }
 

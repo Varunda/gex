@@ -385,6 +385,69 @@ namespace gex.Controllers.Api {
         }
 
         /// <summary>
+        ///     get the metal map for a map
+        /// </summary>
+        /// <param name="mapFilename"></param>
+        /// <param name="cancel"></param>
+        /// <returns></returns>
+        [HttpGet("{mapFilename}/metal")]
+        public async Task<IActionResult> GetMetalMap(string mapFilename, CancellationToken cancel = default) {
+            Directory.CreateDirectory(Path.Join(_StorageOptions.Value.MapLocation, "metal"));
+
+            string texturePath = Path.Join(_StorageOptions.Value.MapLocation, "metal", $"{mapFilename}.png");
+            if (System.IO.File.Exists(texturePath)) {
+                return File(System.IO.File.OpenRead(texturePath), "image/png");
+            }
+
+            string mapPath = Path.Join(_StorageOptions.Value.MapLocation, "maps", (mapFilename + ".sd7").EscapeRecoilFilesytemCharacters());
+            if (System.IO.File.Exists(mapPath) == false) {
+                return NotFound($"{nameof(BarMap)} {mapFilename}");
+            }
+
+            _Logger.LogInformation($"missing normal map for map [mapFilename={mapFilename}]");
+            Stopwatch timer = Stopwatch.StartNew();
+
+            Result<BarMapData, string> result = await _MapParser.Parse(mapPath, new BarMapParser.ParseOptions() {
+                HeightMap = false,
+                Header = true,
+                Specular = false,
+                Metal = true,
+            }, cancel);
+
+            if (result.IsOk == false) {
+                _Logger.LogWarning($"failed to parse map [mapFilename={mapFilename}] [error={result.Error}]");
+                return ApiInternalError($"failed to parse map: {result.Error}");
+            }
+
+            if (result.Value.Header.MetalMap == null) {
+                throw new InvalidOperationException($"missing SpecularMap");
+            }
+
+            BarMapData data = result.Value;
+            SKBitmap bitmap = new((data.Header.Width / 2), (data.Header.Height / 2));
+            for (int i = 0; i < data.Header.MetalMap.Length; ++i) {
+                int col = i % (data.Header.Width / 2);
+                int row = i / (data.Header.Width / 2);
+
+                byte h = data.Header.MetalMap[i];
+                bitmap.SetPixel(col, row, new SKColor(
+                    red: h,
+                    green: 0,
+                    blue: 0
+                ));
+            }
+
+            long parseMs = timer.ElapsedMilliseconds; timer.Restart();
+
+            using SKData png = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+            await System.IO.File.WriteAllBytesAsync(texturePath, png.ToArray(), CancellationToken.None);
+            long saveMs = timer.ElapsedMilliseconds;
+            _Logger.LogInformation($"successfully saved metal map image [mapFilename={mapFilename}] [parse={parseMs}ms] [save={saveMs}ms]");
+
+            return File(System.IO.File.OpenRead(texturePath), "image/png");
+        }
+
+        /// <summary>
         ///     upsert a <see cref="StartSpotSideStartRoleOverride"/>
         /// </summary>
         /// <param name="mapFilename"><see cref="BarMap.FileName"/> to create the override for</param>

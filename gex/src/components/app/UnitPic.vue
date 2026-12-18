@@ -1,5 +1,5 @@
 <template>
-    <img :src="url" :height="size" :width="size" :title="'Unit pic for ' + name">
+    <div :class="cssClass" :style="cssStyle"></div>
 </template>
 
 <script lang="ts">
@@ -8,13 +8,24 @@
     export const UnitPic = Vue.extend({
         props: {
             name: { type: String, required: true },
-            size: { type: Number, required: false, default: 24 }
+            size: { type: Number, required: false, default: 128 }
         },
 
         computed: {
+            cssClass: function(): any {
+                return [ "bup", `bup-${this.name}` ];
+            },
+
+            cssStyle: function(): any {
+                return {
+                    '--size': this.size,
+                    '--url': this.url,
+                }
+            },
+
             url: function(): string {
-                return `/image-proxy/UnitPic?defName=${encodeURIComponent(this.name)}`;
-            }
+                return `url("/image-proxy/UnitPicAtlas.jpg")`;
+            },
         }
     });
     export default UnitPic;

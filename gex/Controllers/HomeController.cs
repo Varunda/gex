@@ -80,12 +80,20 @@ namespace gex.Controllers {
         }
 
         public IActionResult Index() {
+            ViewBag.OgTitle = "Gex / Home";
+            ViewBag.OgDescription = "Beyond All Reason stat website";
+
             return View();
         }
 
         [HttpGet("login")]
         public async Task<IActionResult> Login(string returnUrl = "index",
             CancellationToken cancel = default) {
+
+            ViewBag.OgTitle = "Gex / Login";
+            ViewBag.OgDescription = "Login to Gex";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
 
             IRequestCookieCollection? cookies = _HttpContextAccessor.HttpContext?.Request.Cookies;
             if (cookies != null) {
@@ -140,25 +148,41 @@ namespace gex.Controllers {
         [Authorize]
         [PermissionNeeded(AppPermission.APP_ACCOUNT_ADMIN)]
         public IActionResult AccountManagement() {
+            ViewBag.OgTitle = "Gex / Accounts";
+            ViewBag.OgDescription = "Manage Gex accounts";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         public IActionResult Health() {
+            ViewBag.OgTitle = "Gex / Health";
+            ViewBag.OgDescription = "View health status of Gex";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         [Authorize]
         [PermissionNeeded(AppPermission.APP_ACCOUNT_ADMIN)]
         public IActionResult Cache() {
+            ViewBag.OgTitle = "Gex / Cache";
+            ViewBag.OgDescription = "cache stuff";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         public async Task<IActionResult> Match(string gameID, CancellationToken cancel) {
+            ViewBag.OgTitle = "Gex / Match";
+            string? ogDesc = "View match info";
+
             try {
-                string? ogDesc = null;
                 await Task.Run(async () => {
                     BarMatch? match = await _MatchRepository.GetByID(gameID, cancel);
-
                     if (match == null) {
                         return;
                     }
@@ -189,51 +213,74 @@ namespace gex.Controllers {
 
                     ogDesc += $" on {match.Map}";
                 }, cancel).WaitAsync(TimeSpan.FromSeconds(1), cancel);
-
-                ViewBag.OgDescription = ogDesc;
             } catch (Exception) {
                 _Logger.LogWarning($"failed to generate og:description within 1s [gameID={gameID}]");
             }
+
+            ViewBag.OgDescription = ogDesc;
 
             return View();
         }
 
         public new async Task<IActionResult> User(int userID, CancellationToken cancel) {
+            string ogDesc = "View player stats";
+            string ogTitle = "Gex / User";
+
             try {
-                string? ogDesc = null;
                 await Task.Run(async () => {
                     BarUser? user = await _UserRepository.GetByID(userID, cancel);
-
                     if (user == null) {
                         return;
                     }
 
                     ogDesc = $"View user stats for {user.Username}";
+                    ogTitle = $"Gex / User / {user.Username}";
                 }, cancel).WaitAsync(TimeSpan.FromSeconds(1), cancel);
-
-                ViewBag.OgDescription = ogDesc;
             } catch (Exception) {
                 _Logger.LogWarning($"failed to generate og:description for user within 1s [userID={userID}]");
             }
+
+            ViewBag.OgDescription = ogDesc;
+            ViewBag.OgTitle = ogTitle;
 
             return View();
         }
 
         public IActionResult Legal() {
+            ViewBag.OgTitle = "Gex / Legal";
+            ViewBag.OgDescription = "Legal information and license attributions";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         public IActionResult Users() {
+            ViewBag.OgTitle = "Gex / Users";
+            ViewBag.OgDescription = "Search for users";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         public IActionResult Faq() {
+            ViewBag.OgTitle = "Gex / Frequently asked Questions";
+            ViewBag.OgDescription = "Frequently asked questions about Gex";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         [PermissionNeeded(AppPermission.GEX_MATCH_UPLOAD)]
         [Authorize]
         public IActionResult Upload() {
+            ViewBag.OgTitle = "Gex / Upload";
+            ViewBag.OgDescription = "Upload replays to Gex";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
@@ -288,23 +335,25 @@ namespace gex.Controllers {
         /// <param name="cancel"></param>
         /// <returns></returns>
         public async Task<IActionResult> Map(string filename, CancellationToken cancel) {
-            try {
-                string? ogDesc = null;
+            string? ogTitle = "Gex / Map";
+            string? ogDesc = "View map info";
 
+            try {
                 await Task.Run(async () => {
                     BarMap? map = await _MapRepository.GetByFileName(filename, cancel);
-
                     if (map == null) {
                         return;
                     }
 
                     ogDesc = $"View map info for {map.Name} by {map.Author}";
+                    ogTitle = $"Gex / Map / {map.Name}";
                 }, cancel).WaitAsync(TimeSpan.FromSeconds(1), cancel);
-
-                ViewBag.OgDescription = ogDesc;
             } catch (Exception ex) {
                 _Logger.LogError(ex, $"failed to generate og:description for map [filename={filename}]");
             }
+
+            ViewBag.OgTitle = ogTitle;
+            ViewBag.OgDescription = ogDesc;
 
             return View();
         }
@@ -330,6 +379,11 @@ namespace gex.Controllers {
         /// </summary>
         /// <returns></returns>
         public IActionResult Maps() {
+            ViewBag.OgTitle = "Gex / Maps";
+            ViewBag.OgDescription = "View Beyond All Reason maps";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
@@ -338,18 +392,36 @@ namespace gex.Controllers {
         /// </summary>
         /// <returns></returns>
         public IActionResult Recent() {
+            ViewBag.OgTitle = "Gex / Recent games";
+            ViewBag.OgDescription = "View recent games";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         public IActionResult Unit() {
+            ViewBag.OgTitle = "Gex / Unit";
+            ViewBag.OgDescription = "View unit information about a BAR unit in Gex";
+
             return View();
         }
 
         public IActionResult Leaderboard() {
+            ViewBag.OgTitle = "Gex / Leaderboard";
+            ViewBag.OgDescription = "View current season leaderboard info";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         public IActionResult Pools() {
+            ViewBag.OgTitle = "Gex / Match pools";
+            ViewBag.OgDescription = "View match pools on Gex";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
@@ -357,9 +429,10 @@ namespace gex.Controllers {
         ///     action to view a match pool
         /// </summary>
         public async Task<IActionResult> Pool(long poolID, CancellationToken cancel) {
-            try {
-                string? ogDesc = null;
+            string? ogDesc = null;
+            string? ogTitle = null;
 
+            try {
                 await Task.Run(async () => {
                     MatchPool? pool = await _MatchPoolRepository.GetByID(poolID, cancel);
                     if (pool == null) {
@@ -371,41 +444,74 @@ namespace gex.Controllers {
                     }
 
                     ogDesc = $"View matches for {pool.Name}";
+                    ogTitle = $"Gex / Pool / {pool.Name}";
                 }, cancel).WaitAsync(TimeSpan.FromSeconds(1), cancel);
-
-                ViewBag.OgDescription = ogDesc;
             } catch (Exception ex) {
                 _Logger.LogError(ex, $"failed to generate og:description for match pool [poolID={poolID}]");
             }
+
+            ViewBag.OgDescription = ogDesc;
+            ViewBag.OgTitle = ogTitle;
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
 
             return View();
         }
 
         public IActionResult MultiStats() {
+            ViewBag.OgTitle = "Gex / Multi-Stats";
+            ViewBag.OgDescription = "View match stats for multiple matches";
+
             return View();
         }
 
         public IActionResult RecentMaps() {
+            ViewBag.OgTitle = "Gex / Recent maps";
+            ViewBag.OgDescription = "View recent maps being played in BAR";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         public IActionResult Units() {
+            ViewBag.OgTitle = "Gex / Units";
+            ViewBag.OgDescription = "View BAR units";
+
             return View();
         }
 
         public IActionResult FixMatches() {
+            ViewBag.OgTitle = "Gex / Fix matches";
+            ViewBag.OgDescription = "Fix broken matches (admin stuff)";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         public IActionResult UnitLeaderboard() {
+            ViewBag.OgTitle = "Gex / Unit leaderboard";
+            ViewBag.OgDescription = "View who has made the most of a unit";
+
             return View();
         }
 
         public IActionResult MapRotations() {
+            ViewBag.OgTitle = "Gex / Map rotations";
+            ViewBag.OgDescription = "View map rotations usable in lobby";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         public IActionResult Settings() {
+            ViewBag.OgTitle = "Gex / Settings";
+            ViewBag.OgDescription = "User settings";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
@@ -422,27 +528,48 @@ namespace gex.Controllers {
         }
 
         public IActionResult MapMod() {
+            ViewBag.OgTitle = "Gex / Map mod";
+            ViewBag.OgDescription = "Make map mods";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         [Authorize]
         [PermissionNeeded(AppPermission.GEX_DEV)]
         public IActionResult GexImport() {
+            ViewBag.OgTitle = "Gex / Importer";
+            ViewBag.OgDescription = "Import data from another Gex instance (admin stuff)";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         public IActionResult Tweaks() {
+            ViewBag.OgTitle = "Gex / Tweaks";
+            ViewBag.OgDescription = "View popular tweaks, and copy lobby commands to add tweaks to a lobby";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         public IActionResult Clans() {
+            ViewBag.OgTitle = "Gex / Clans";
+            ViewBag.OgDescription = "View BAR clans";
+            ViewBag.HideIconAtlas = true;
+            ViewBag.HidePicAtlas = true;
+
             return View();
         }
 
         public async Task<IActionResult> Clan(string clanID, [FromQuery] bool embed = false, CancellationToken cancel = default) {
-            try {
-                string? ogDesc = null;
+            string? ogDesc = null;
+            string? ogTitle = null;
 
+            try {
                 await Task.Run(async () => {
                     BarClan? clan = await _ClanDb.GetByID(clanID.ToLower(), cancel);
                     if (clan == null) {
@@ -450,12 +577,14 @@ namespace gex.Controllers {
                     }
 
                     ogDesc = $"View clan stats for {clan.Tag}";
+                    ogTitle = $"Gex / Clan / {clan.Tag}";
                 }, cancel).WaitAsync(TimeSpan.FromSeconds(1), cancel);
-
-                ViewBag.OgDescription = ogDesc;
             } catch (Exception ex) {
                 _Logger.LogError(ex, $"failed to generate og:description for clan [clanID={clanID}]");
             }
+            
+            ViewBag.OgDescription = ogDesc;
+            ViewBag.OgTitle = ogTitle;
 
             if (embed == true) {
                 ViewBag.EmbedImage = true;
@@ -465,8 +594,6 @@ namespace gex.Controllers {
 
             return View();
         }
-
-
 
     }
 }

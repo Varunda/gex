@@ -36,7 +36,7 @@
                             {{ highestProductionFactory.name }}
                         </div>
 
-                        <img :src="'/image-proxy/UnitPic?defName=' + highestProductionFactory.factoryDefinitionName" height="128" width="128" style="border-radius: 0.5rem 0.5rem 0 0">
+                        <unit-pic :name="highestProductionFactory.factoryDefinitionName" :size="128" style="border-radius: 0.5rem 0.5rem 0 0"></unit-pic>
 
                         <div>{{ highestProductionFactory.totalMade }} units made</div>
                     </template>
@@ -46,7 +46,7 @@
                     <div class="text-outline px-2 py-1" style="position: absolute; top: 0; background-color: #00000066; border-radius: 0.25rem 0 0.25rem 0;">
                         {{ highestEnergySource.name }}
                     </div>
-                    <img :src="'/image-proxy/UnitPic?defName=' + highestEnergySource.defName" height="128" width="128" style="border-radius: 0.5rem 0.5rem 0 0">
+                    <unit-pic :name="highestEnergySource.defName" :size="128" style="border-radius: 0.5rem 0.5rem 0 0"></unit-pic>
 
                     <div>
                         {{ highestEnergySource.energy | compact }} E
@@ -438,6 +438,7 @@
     import Collapsible from "components/Collapsible.vue";
     import InfoHover from "components/InfoHover.vue";
     import UnitIcon from "components/app/UnitIcon.vue";
+    import UnitPic from "components/app/UnitPic.vue";
 
     import MatchWindGraph from "./MatchWindGraph.vue";
 
@@ -637,7 +638,7 @@
 
         components: {
             ATable, AHeader, ABody, AFooter, AFilter, ACol,
-            Collapsible, InfoHover, MatchWindGraph, UnitIcon
+            Collapsible, InfoHover, MatchWindGraph, UnitIcon, UnitPic
         }
 
     });

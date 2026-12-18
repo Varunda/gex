@@ -319,6 +319,13 @@
     let ROOT: d3.Selection<SVGGElement, unknown, HTMLElement, unknown> | null = null;
     let SVG: d3.Selection<d3.BaseType, unknown, HTMLElement, unknown> | null = null;
 
+    let ROOTS = {
+        commanderHeatmap: null as d3.Selection<SVGGElement, unknown, HTMLElement, unknown> | null,
+        unitDeatHeatmap: null as d3.Selection<SVGGElement, unknown, HTMLElement, unknown> | null,
+        buildingHeatmap: null as d3.Selection<SVGGElement, unknown, HTMLElement, unknown> | null,
+        armyValueHeatmap: null as d3.Selection<SVGGElement, unknown, HTMLElement, unknown> | null,
+    };
+
     class UnitDefToggle  {
         public definitionName: string = "";
         public name: string = "";
@@ -361,6 +368,7 @@
                 unitIdToDefId: new Map as Map<number, number>,
 
                 playback: {
+                    initialized: false as boolean,
                     playing: false as boolean,
                     intervalId: -1 as number,
                     frameIndex: 0 as number,
@@ -390,13 +398,6 @@
                     mapStartSpots: false as boolean,
 
                     unitPositions: [] as GameEventUnitDef[]
-                },
-
-                roots: {
-                    commanderHeatmap: null as d3.Selection<SVGGElement, unknown, HTMLElement, unknown> | null,
-                    unitDeatHeatmap: null as d3.Selection<SVGGElement, unknown, HTMLElement, unknown> | null,
-                    buildingHeatmap: null as d3.Selection<SVGGElement, unknown, HTMLElement, unknown> | null,
-                    armyValueHeatmap: null as d3.Selection<SVGGElement, unknown, HTMLElement, unknown> | null,
                 },
 
                 teamStartTexts: [] as d3.Selection<SVGTextElement, unknown, HTMLElement, unknown>[]
@@ -587,7 +588,7 @@
 
                 this.root.selectAll("*:not(.map-no-remove)").remove();
 
-                this.drawInitialUnitPositionFrame();
+                //this.drawInitialUnitPositionFrame();
                 this.addStartingBoxes();
                 this.addUnitDeathHeatmap();
                 this.addCommanderHeatmap();
@@ -677,6 +678,12 @@
              * draw all initial elements used to render the unit position over time map
              */
             drawInitialUnitPositionFrame: function(): void {
+
+                if (this.playback.initialized == true) {
+                    console.warn(`MatchMap> not initializing playback position again`);
+                    return;
+                }
+
                 if (this.svg == null) { return console.warn(`cannot render frame: svg is null`); }
                 if (this.root == null) { return console.warn(`cannot render frame: root is null`); }
 
@@ -796,6 +803,8 @@
                             });
                     }
                 }
+
+                this.playback.initialized = true;
             },
 
             /**
@@ -805,6 +814,10 @@
             renderUnitPositionFrame: function(frame: number): void {
                 if (this.svg == null) { return console.warn(`cannot render frame: svg is null`); }
                 if (this.root == null) { return console.warn(`cannot render frame: root is null`); }
+
+                if (this.playback.initialized == false) {
+                    this.drawInitialUnitPositionFrame();
+                }
 
                 this.map.startingBox = false;
                 this.map.startingPosition = false;
@@ -817,9 +830,9 @@
                 this.map.factories = false;
                 this.map.antiNuke = false;
 
-                if (this.roots.armyValueHeatmap != null) {
-                    this.roots.armyValueHeatmap.remove();
-                    this.roots.armyValueHeatmap = null;
+                if (ROOTS.armyValueHeatmap != null) {
+                    ROOTS.armyValueHeatmap.remove();
+                    ROOTS.armyValueHeatmap = null;
                 }
 
                 // if no unit defs are ticked to display, show them all by default
@@ -931,14 +944,6 @@
                     const offset: number = rightSide ? -16 : 16;
 
                     let textAnchor: string = "middle";
-                    /*
-                    if ((team.startingPosition.x / this.mapW) < 0.10) {
-                        textAnchor = "start";
-                    }
-                    if ((team.startingPosition.x / this.mapW) > 0.90) {
-                        textAnchor = "end";
-                    }
-                    */
 
                     const t = this.root.append("text")
                         .attr("x", (this.toImgX(team.startingPosition.x))) // + offset)
@@ -1339,7 +1344,7 @@
                     return [iter.teamID, iter.frame];
                 }));
 
-                this.roots.unitDeatHeatmap = this.root.append("g");
+                ROOTS.unitDeatHeatmap = this.root.append("g");
 
                 const worker: Worker = new Worker(new URL(`${location.protocol}${location.host}/dist/worker/match/MatchMap/UnitDeathHeatmap/view.js`));
 
@@ -1354,7 +1359,7 @@
                 }
 
                 worker.onmessage = (ev) => {
-                    if (this.roots.unitDeatHeatmap == null) {
+                    if (ROOTS.unitDeatHeatmap == null) {
                         return;
                     }
 
@@ -1365,7 +1370,7 @@
 
                     const lerp = d3.interpolate(0, 30);
 
-                    this.roots.unitDeatHeatmap.append("g")
+                    ROOTS.unitDeatHeatmap.append("g")
                         .attr("id", `map-unit-death-heatmap-${team.teamID}`)
                         .selectAll("path")
                         .data(heatmap)
@@ -1388,7 +1393,7 @@
                 if (this.svg == null) { return console.warn(`cannot add com heatmap: svg is null`); }
                 if (this.root == null) { return console.warn(`cannot add com heatmap: root is null`); }
 
-                this.roots.commanderHeatmap = this.root.append("g");
+                ROOTS.commanderHeatmap = this.root.append("g");
 
                 const worker: Worker = new Worker(new URL(`${location.protocol}${location.host}/dist/worker/match/MatchMap/CommanderHeatmap/view.js`));
 
@@ -1406,7 +1411,7 @@
                 }
 
                 worker.onmessage = (ev) => {
-                    if (this.roots.commanderHeatmap == null) {
+                    if (ROOTS.commanderHeatmap == null) {
                         return;
                     }
 
@@ -1417,7 +1422,7 @@
 
                     const lerp = d3.interpolate(0, 30);
 
-                    this.roots.commanderHeatmap.append("g")
+                    ROOTS.commanderHeatmap.append("g")
                         .attr("id", `map-commander-position-heatmap-${team.teamID}`)
                         .selectAll("path")
                         .data(heatmap)
@@ -1447,7 +1452,7 @@
                     }
                 }
 
-                this.roots.buildingHeatmap = this.root.append("g");
+                ROOTS.buildingHeatmap = this.root.append("g");
 
                 const worker: Worker = new Worker(new URL(`${location.protocol}${location.host}/dist/worker/match/MatchMap/BuildingHeatmap/view.js`));
 
@@ -1462,7 +1467,7 @@
                 }
                 
                 worker.onmessage = (ev: any) => {
-                    if (this.roots.buildingHeatmap == null) {
+                    if (ROOTS.buildingHeatmap == null) {
                         return;
                     }
 
@@ -1472,7 +1477,7 @@
 
                     const lerp = d3.interpolateBasisClosed([5, 10, 30, 40]);
 
-                    this.roots.buildingHeatmap.append("g")
+                    ROOTS.buildingHeatmap.append("g")
                         .attr("id", `map-building-heatmap-${team.teamID}`)
                         .selectAll("path")
                         .data(heatmap)
@@ -1495,9 +1500,9 @@
                 if (this.svg == null) { return console.warn(`cannot add building heatmap: svg is null`); }
                 if (this.root == null) { return console.warn(`cannot add building heatmap: root is null`); }
 
-                if (this.roots.armyValueHeatmap != null) {
-                    this.roots.armyValueHeatmap.remove();
-                    this.roots.armyValueHeatmap = null;
+                if (ROOTS.armyValueHeatmap != null) {
+                    ROOTS.armyValueHeatmap.remove();
+                    ROOTS.armyValueHeatmap = null;
                 }
 
                 const armyUnitDefIds: Set<number> = new Set();
@@ -1521,7 +1526,7 @@
                     map.set(iter.unitID, iter);
                 }
 
-                this.roots.armyValueHeatmap = this.root.append("g")
+                ROOTS.armyValueHeatmap = this.root.append("g")
                     .attr("id", "map-army-values");
 
                 const worker: Worker = new Worker(new URL(`${location.protocol}${location.host}/dist/worker/match/MatchMap/ArmyValuePositionHeatmap/view.js`));
@@ -1548,7 +1553,7 @@
                 }
                 
                 worker.onmessage = (ev: any) => {
-                    if (this.roots.armyValueHeatmap == null) {
+                    if (ROOTS.armyValueHeatmap == null) {
                         return;
                     }
 
@@ -1558,7 +1563,7 @@
 
                     const lerp = d3.interpolateBasisClosed([5, 10, 30, 40]);
 
-                    this.roots.armyValueHeatmap.append("g")
+                    ROOTS.armyValueHeatmap.append("g")
                         .attr("id", `map-army-value-${team.teamID}`)
                         .selectAll("path")
                         .data(heatmap)

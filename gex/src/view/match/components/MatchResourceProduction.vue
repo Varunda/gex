@@ -37,7 +37,7 @@
                 </a-filter>
 
                 <a-body v-slot="entry">
-                    <img :src="'/image-proxy/UnitIcon?defName=' + entry.defName" height="24" width="24">
+                    <unit-icon :name="entry.defName" :size="24"></unit-icon>
                     {{ entry.name }}
                 </a-body>
             </a-col>
@@ -131,6 +131,7 @@
     import ATable, { ABody, AFilter, AFooter, AHeader, ACol, ARank, ATableType } from "components/ATable";
     import Collapsible from "components/Collapsible.vue";
     import InfoHover from "components/InfoHover.vue";
+    import UnitIcon from "components/app/UnitIcon.vue";
 
     import { ResourceProductionData, ResourceProductionEntry } from "../compute/ResourceProductionData";
 
@@ -188,9 +189,9 @@
 
         components: {
             ATable, AHeader, ABody, AFooter, AFilter, ACol,
-            Collapsible, InfoHover
+            Collapsible, InfoHover,
+            UnitIcon
         }
-
     });
     export default MatchResourceProduction;
 

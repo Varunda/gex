@@ -6,6 +6,7 @@ namespace gex.Services.ImageGenerator {
 
         public static void AddImageGenerators(this IServiceCollection services) {
             services.AddSingleton<ClanEmbedImageGenerator>();
+            services.AddSingleton<MatchEmbedImageGenerator>();
         }
 
     }

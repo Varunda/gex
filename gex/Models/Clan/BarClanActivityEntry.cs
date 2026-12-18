@@ -22,7 +22,7 @@ namespace gex.Models.Clan {
         [ColumnMapping("hour_0")]
         public int Hour0 { get; set; }
 
-        [ColumnMapping("hour_2")]
+        [ColumnMapping("hour_1")]
         public int Hour1 { get; set; }
 
         [ColumnMapping("hour_2")]
