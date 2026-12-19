@@ -36,6 +36,7 @@ export class UnitStats {
     public energyEcoKilledEnergy: number = 0;
 
     public damageRatio: number = 0;
+    public metalCost: number = 0;
     public metalRatio: number = 0;
     public energyRatio: number = 0;
 
@@ -92,6 +93,7 @@ export class UnitStats {
                 energyEcoKilledEnergy: 0,
 
                 damageRatio: 0,
+                metalCost: 0,
                 metalRatio: 0,
                 energyRatio: 0
             };
@@ -216,7 +218,8 @@ export class UnitStats {
             }
 
             elem.damageRatio = elem.damageDealt / Math.max(1, elem.damageTaken);
-            elem.metalRatio = elem.metalKilled / Math.max(1, (elem.produced * (elem.definition?.metalCost ?? 1)));
+            elem.metalCost = elem.produced * (elem.definition?.metalCost ?? 1);
+            elem.metalRatio = elem.metalKilled / Math.max(1, (elem.metalCost));
             elem.energyRatio = elem.energyKilled / Math.max(1, (elem.produced * (elem.definition?.energyCost ?? 1)));
         }
 

@@ -490,6 +490,7 @@
                 this.makeChart();
                 this.makeDatasets();
                 this.showDataset("armyValue");
+                this.updateAnnotationYAdjust();
             });
 
             for (const team of this.match.players) {

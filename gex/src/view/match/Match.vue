@@ -271,7 +271,13 @@
 
                         <hr class="border">
 
-                        <h1 class="wt-header bg-light text-dark">Unit stats</h1>
+                        <h1 class="wt-header bg-light text-dark">
+                            Unit stats
+
+                            <toggle-button class="btn-sm" v-model="showMetalCost" false-color="text-dark">
+                                Show metal cost
+                            </toggle-button>
+                        </h1>
 
                         <div class="player-stats-container">
 
@@ -328,12 +334,15 @@
 
                         <hr class="border">
 
-                        <match-combat-stats :match="match.data" :output="output.data" :unit-stats="computedData.unitStats" :entities="statEntities" :selected-entity="selectedEntityId" class="my-4"></match-combat-stats>
+                        <match-combat-stats :match="match.data" :output="output.data" :unit-stats="computedData.unitStats"
+                            :entities="statEntities" :selected-entity="selectedEntityId" :show-metal-cost="showMetalCost" class="my-4">
+                        </match-combat-stats>
 
                         <match-unit-value-graph v-if="showArmyValueGraph" :match="match.data" :output="output.data" :entities="statEntities" :selected-entity="selectedEntityId" :show-mobile="showMobile"></match-unit-value-graph>
 
                         <match-eco-stats :match="match.data" :output="output.data" :unit-stats="computedData.unitStats"
-                            :unit-resources="computedData.unitResources" :merged="computedData.merged" :selected-entity="selectedEntityId" class="my-4">
+                            :unit-resources="computedData.unitResources" :merged="computedData.merged" :selected-entity="selectedEntityId"
+                            :show-metal-cost="showMetalCost" class="my-4">
                         </match-eco-stats>
 
                         <hr class="border">
@@ -570,7 +579,8 @@
                 containerWidth: 0 as number,
                 containerHeight: 0 as number,
                 showMobile: false as boolean,
-                showArmyValueGraph: false as boolean
+                showArmyValueGraph: false as boolean,
+                showMetalCost: false as boolean,
             };
         },
 

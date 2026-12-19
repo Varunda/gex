@@ -16,6 +16,7 @@ export class ResourceProductionEntry {
     public definition: GameEventUnitDef | undefined = undefined;
     public relativeCost: number = 0;
 
+    public metalCost: number = 0;
     public metalMade: number = 0;
     public metalUsed: number = 0;
     public energyMade: number = 0;
@@ -60,6 +61,7 @@ export class ResourceProductionData {
                     rank: 0,
                     lost: 0,
                     reclaimed: 0,
+                    metalCost: 0,
                     metalMade: 0,
                     metalUsed: 0,
                     energyMade: 0,
@@ -127,7 +129,7 @@ export class ResourceProductionData {
 
         const ret: ResourceProductionData[] = Array.from(map.values());
         for (const team of ret) {
-            team.color = match.players.find(iter => team.teamID == iter.teamID)?.hexColor ?? "#333333";
+            team.color = match.teams.find(iter => team.teamID == iter.teamID)?.hexColor ?? "#333333";
             team.username = match.players.find(iter => iter.teamID == team.teamID)?.username ?? `<missing ${team.teamID}>`;
 
             for (const entry of team.units) {
@@ -135,6 +137,8 @@ export class ResourceProductionData {
                 if (entry.definition && entry.definition.isCommander) {
                     entry.rank = Number.MAX_VALUE;
                 }
+
+                entry.metalCost = entry.count * (entry.definition?.metalCost ?? 1);
             }
         }
 

@@ -80,7 +80,13 @@
                         </a-header>
 
                         <a-body v-slot="entry">
-                            {{ entry.count }}
+                            <span v-if="ShowMetalCost">
+                                {{ entry.metalCost | locale(0) }}
+                                <img src="/img/metal.png" width="20px" height="20px" title="Metal"/>
+                            </span>
+                            <span v-else>
+                                {{ entry.count }}
+                            </span>
                         </a-body>
                     </a-col>
 
@@ -172,7 +178,13 @@
                             </a-header>
 
                             <a-body v-slot="entry">
-                                {{ entry.count }}
+                                <span v-if="ShowMetalCost">
+                                    {{ entry.metalCost | locale(0) }}
+                                    <img src="/img/metal.png" width="20px" height="20px" title="Metal"/>
+                                </span>
+                                <span v-else>
+                                    {{ entry.count }}
+                                </span>
                             </a-body>
                         </a-col>
 
@@ -244,7 +256,13 @@
                             </a-header>
 
                             <a-body v-slot="entry">
-                                {{ entry.count }}
+                                <span v-if="ShowMetalCost">
+                                    {{ entry.metalCost | locale(0) }}
+                                    <img src="/img/metal.png" width="20px" height="20px" title="Metal"/>
+                                </span>
+                                <span v-else>
+                                    {{ entry.count }}
+                                </span>
                             </a-body>
                         </a-col>
 
@@ -307,7 +325,13 @@
                             </a-header>
 
                             <a-body v-slot="entry">
-                                {{ entry.count }}
+                                <span v-if="ShowMetalCost">
+                                    {{ entry.metalCost | locale(0) }}
+                                    <img src="/img/metal.png" width="20px" height="20px" title="Metal"/>
+                                </span>
+                                <span v-else>
+                                    {{ entry.count }}
+                                </span>
                             </a-body>
                         </a-col>
 
@@ -378,7 +402,13 @@
                             </a-header>
 
                             <a-body v-slot="entry">
-                                {{ entry.count }}
+                                <span v-if="ShowMetalCost">
+                                    {{ entry.metalCost | locale(0) }}
+                                    <img src="/img/metal.png" width="20px" height="20px" title="Metal"/>
+                                </span>
+                                <span v-else>
+                                    {{ entry.count }}
+                                </span>
                             </a-body>
                         </a-col>
 
@@ -470,6 +500,7 @@
             UnitResources: { type: Array as PropType<ResourceProductionData[]>, required: true },
             merged: { type: Array as PropType<MergedStats[]>, required: true },
             SelectedEntity: { type: String, required: true },
+            ShowMetalCost: { type: Boolean, required: true },
         },
 
         data: function() {

@@ -82,7 +82,13 @@
 
                         <a-body v-slot="entry">
                             <div class="text-end pe-3">
-                                {{ entry.produced }}
+                                <span v-if="ShowMetalCost">
+                                    {{ entry.metalCost | locale(0) }}
+                                    <img src="/img/metal.png" width="20px" height="20px" title="Metal"/>
+                                </span>
+                                <span v-else>
+                                    {{ entry.produced }}
+                                </span>
                             </div>
                         </a-body>
                     </a-col>
@@ -216,7 +222,13 @@
 
                         <a-body v-slot="entry">
                             <div v-if="entry.unitStats.name != 'Total'" class="text-end w-100 pe-3">
-                                {{ entry.produced }}
+                                <span v-if="ShowMetalCost">
+                                    {{ entry.metalCost | locale(0) }}
+                                    <img src="/img/metal.png" width="20px" height="20px" title="Metal"/>
+                                </span>
+                                <span v-else>
+                                    {{ entry.produced }}
+                                </span>
                             </div>
                             <span v-else>
                             </span>
@@ -378,7 +390,13 @@
                     </a-header>
 
                     <a-body v-slot="entry">
-                        {{ entry.produced }}
+                        <span v-if="ShowMetalCost">
+                            {{ entry.metalCost | locale(0) }}
+                            <img src="/img/metal.png" width="20px" height="20px" title="Metal"/>
+                        </span>
+                        <span v-else>
+                            {{ entry.produced }}
+                        </span>
                     </a-body>
                 </a-col>
 
@@ -517,6 +535,7 @@
         public produced: number = 0;
         public rank: number = 0;
         public killed: number = 0;
+        public metalCost: number = 0;
 
         // builder eco
         public connT1: number = 0;
@@ -585,7 +604,8 @@
             output: { type: Object as PropType<GameOutput>, required: true },
             UnitStats: { type: Array as PropType<UnitStats[]>, required: true },
             entities: { type: Array as PropType<StatEntity[]>, required: true },
-            SelectedEntity: { type: String, required: true }
+            SelectedEntity: { type: String, required: true },
+            ShowMetalCost: { type: Boolean, required: true },
         },
 
         data: function() {
@@ -626,6 +646,7 @@
                         killed: 0,
                         produced: unit.produced,
                         rank: unit.rank,
+                        metalCost: 0,
                         
                         connT1: 0,
                         connT2: 0,
@@ -715,6 +736,7 @@
                     }
 
                     if (ecoData.killed > 0) {
+                        ecoData.metalCost = ecoData.produced * (ecoData.unitStats.definition?.metalCost ?? 1);
                         entries.push(ecoData);
                     }
                 }
@@ -750,7 +772,10 @@
                     map.set(entry.entityId, entityEcoEntry);
                 }
 
-                this.ecoData.push(...Array.from(map.values()));
+                this.ecoData.push(...Array.from(map.values()).map(iter => {
+                    iter.metalCost = iter.produced * (iter.unitStats.definition?.metalCost ?? 1);
+                    return iter;
+                }));
             },
 
             makeCharts: function(): void {
