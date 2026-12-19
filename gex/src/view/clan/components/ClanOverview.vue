@@ -364,21 +364,6 @@
         font-size: 12px;
     }
 
-    /* from: https://stackoverflow.com/a/61913549 by Temani Afif */
-    .corner-img {
-        --s: 8px; /* size on corner */
-        --t: 1px; /* thickness of border */
-        --g: 0px; /* gap between border//image */
-        
-        padding: calc(var(--g) + var(--t));
-        outline: var(--t) solid var(--bs-white); /* color here */
-        outline-offset: calc(-1*var(--t));
-        mask:
-            conic-gradient(at var(--s) var(--s),#0000 75%,#000 0)
-            0 0/calc(100% - var(--s)) calc(100% - var(--s)),
-            conic-gradient(#000 0 0) content-box;
-    }
-
     .img-parent {
         --height: 74px;
         --width: 434px;

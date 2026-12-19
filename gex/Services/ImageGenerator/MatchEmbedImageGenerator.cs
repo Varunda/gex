@@ -65,10 +65,6 @@ namespace gex.Services.ImageGenerator {
                 _Logger.LogWarning($"failed to find map image for match [gameID={m.ID}] [map={m.MapName}]");
             } else {
                 DrawImage(canvas, mapPath.Value, 0, -60, new SKImageInfo(480, 480));
-                canvas.Save();
-                canvas.Scale(-1, 1, 0, 0);
-                DrawImage(canvas, mapPath.Value, 0, 0, new SKImageInfo(240, 240));
-                canvas.Restore();
 
                 using SKShader shader = SKShader.CreateLinearGradient(
                     new SKPoint(0, 120),

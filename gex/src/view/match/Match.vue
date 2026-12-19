@@ -255,6 +255,10 @@
 
                     <div v-if="match.data.processing && match.data.processing.actionsParsed != null">
 
+                        <div class="mb-4">
+                            <match-unit-highlights :match="match.data" :output="output.data"></match-unit-highlights>
+                        </div>
+
                         <div class="my-4">
                             <team-stats-chart :stats="computedData.merged" :match="match.data" :output="output.data" :show-mobile="showMobile" class="my-4"></team-stats-chart>
                         </div>
@@ -468,6 +472,7 @@
     import MatchApm from "./components/MatchApm.vue";
     import MatchUnitDebug from "./components/MatchUnitDebug.vue";
     import MatchUnitGraph from "./components/MatchUnitGraph.vue";
+    import MatchUnitHighlights from "./components/MatchUnitHighlights.vue";
 
     import { BarMatchApi } from "api/BarMatchApi";
     import { GameOutputApi } from "api/GameOutputApi";
@@ -1093,7 +1098,8 @@
         components: {
             GexMenu, InfoHover, ApiError, ToggleButton,
             MatchOpener, MatchFactories, UnitDefView, MatchWindGraph, MatchUnitStats, TeamStatsChart, MatchResourceProduction, MatchApm,
-            MatchTeams, MatchMap, MatchChat, MatchOption, MatchCombatStats, MatchEcoStats, MatchActionLog, MatchTweaks, MatchUnitValueGraph, MatchUnitDebug, MatchUnitGraph,
+            MatchTeams, MatchMap, MatchChat, MatchOption, MatchCombatStats, MatchEcoStats, MatchActionLog, MatchTweaks, MatchUnitValueGraph,
+            MatchUnitDebug, MatchUnitGraph, MatchUnitHighlights,
             ProcessingStep, Collapsible, Busy
         }
     });
