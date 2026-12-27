@@ -245,7 +245,12 @@ dotnet_naming_style.begins_with_i.capitalization = pascal_case
 
 # CA1848: Use the LoggerMessage delegates
 dotnet_diagnostic.CA1848.severity = none
+
+# IDE0037: Use inferred member names
 dotnet_diagnostic.IDE0037.severity = none
+
+# IDE0017: Use object initializers
+dotnet_diagnostic.IDE0017.severity = none
 
 [*.{cs,vb}]
 dotnet_style_operator_placement_when_wrapping = beginning_of_line

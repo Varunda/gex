@@ -37,6 +37,8 @@ using gex.Common.Services.Repository.Match;
 using gex.Common.Services.Db.Match;
 using gex.Common.Services.Parser;
 using gex.Common.Services.Repositories;
+using gex.Services.Db.Clan;
+using gex.Models.Clan;
 
 namespace gex.Code.Discord {
 
@@ -74,6 +76,10 @@ namespace gex.Code.Discord {
         public BarUnitRepository _UnitRepository { set; private get; } = default!;
         public BarI18nRepository _I18nRepository { set; private get; } = default!;
         public BarMoveDefinitionRepository _MoveDefinitionRepository { set; private get; } = default!;
+        public BarClanDb _ClanDb { set; private get; } = default!;
+        public BarClanMemberDb _ClanMemberDb { set; private get; } = default!;
+        public BarClanMatchDb _ClanMatchDb { set; private get; } = default!;
+        public BarClanFavoriteMapDb _ClanFavoriteMapDb { set; private get; } = default!;
 
         /// <summary>
         ///     look up a user, and if able to find a unique one, print their stats
@@ -1235,6 +1241,137 @@ namespace gex.Code.Discord {
         }
 
         /// <summary>
+        ///     slash command to look up a clan
+        /// </summary>
+        /// <param name="ctx"></param>
+        /// <param name="clanTag"></param>
+        /// <returns></returns>
+        [SlashCommand("clan", "Get clan info")]
+        public async Task ClanLookupCommand(InteractionContext ctx,
+            [Autocomplete(typeof(ClanIdProvider))]
+            [Option("clan", "Tag of the clan")] string clanTag) {
+
+            await ctx.CreateDeferred(false);
+
+            using CancellationTokenSource cts = new(TimeSpan.FromSeconds(10));
+            CancellationToken cancel = cts.Token;
+
+            Stopwatch timer = Stopwatch.StartNew();
+
+            DiscordWebhookBuilder builder = new();
+            DiscordEmbedBuilder embed = new();
+            embed.Title = $"Clan lookup: `{clanTag}`";
+
+            BarClan? clan = await _ClanDb.GetByID(clanTag.ToLower(), cts.Token);
+
+            if (clan == null) {
+                embed.Description = $"Clan not found\n\n"
+                    + $"-# Gex only processes public PvP games, if this clan plays only PvE games, or only private games, Gex does not know about them";
+                embed.Color = DiscordColor.Red;
+            } else {
+                embed.Color = (clan.Visible == true || clan.ForceVisible == true) ? DiscordColor.Green : DiscordColor.Yellow;
+                embed.Url = $"https://{_Instance.GetHost()}/clan/{clan.ID}";
+                embed.Title = "";
+
+                embed.Description += $"## Clan: {clan.Tag}\n";
+                embed.Description += $"**Players**: {clan.ActivePlayers} active ({clan.PlayerCount} total)\n";
+                embed.Description += $"**First seen**: {clan.Founded.GetDiscordRelativeTimestamp()} / {clan.Founded.GetDiscordTimestamp("D")}\n";
+                embed.Description += $"**Rating**: {clan.MedianSkill:F2} / {clan.Rank}{clan.Rank.GetOrdinal()}\n";
+
+                embed.Description += "\n";
+                embed.Description += $"**Favorite gamemode**: {BarGamemode.GetName(clan.FavoriteGamemode)}\n";
+                embed.Description += $"**Favorite map**: {clan.FavoriteMap}\n";
+                embed.Description += $"**Clan games**: {clan.GamesTogether}\n";
+
+                List<BarClanMember> members = await _ClanMemberDb.GetMembers(clan.ID, cancel);
+                int validMemberCount = members.Count(iter => iter.Visible == true);
+                if (validMemberCount > 0) {
+                    embed.Description += "### Members\n";
+
+                    List<BarClanMember> topMembers = members.OrderByDescending(iter => iter.GamesWithClan)
+                        .Where(iter => iter.Visible == true)
+                        .Take(5).ToList();
+
+                    List<BarUser> users = await _UserRepository.GetByIDs(topMembers.Select(iter => iter.UserID), cancel);
+
+                    foreach (BarClanMember top in topMembers) {
+                        BarUser? topUser = users.FirstOrDefault(iter => iter.UserID == top.UserID);
+
+                        string name = topUser?.Username ?? $"missing {top.UserID}";
+                        embed.Description += $"[{name}](https://{_Instance.GetHost()}/user/{top.UserID}): {top.GamesWithClan} clan games\n";
+                    }
+
+                    if (validMemberCount > 5) {
+                        embed.Description += $"plus {validMemberCount - 5} more...\n";
+                    }
+                }
+
+                List<BarClanMatch> clanMatches = await _ClanMatchDb.GetByClanID(clan.ID, cancel);
+                if (clanMatches.Count > 0) {
+                    Dictionary<string, BarClanMatchup> matchups = [];
+
+                    List<BarClan> validClans = await _ClanDb.GetAll(cancel);
+                    Dictionary<string, BarClan> validClansDict = validClans.ToDictionary(iter => iter.ID);
+
+                    foreach (BarClanMatch match in clanMatches) {
+                        if (match.Gamemode == BarGamemode.DUEL || match.Gamemode == BarGamemode.FFA) {
+                            continue;
+                        }
+
+                        foreach (string oppClan in match.OpponentClans) {
+                            // skip clans that don't actually exist
+                            BarClan? validClan = validClansDict.GetValueOrDefault(oppClan);
+                            if (validClan == null || (validClan.Visible == false && validClan.ForceVisible == false)) {
+                                continue;
+                            }
+
+                            BarClanMatchup matchup = matchups.GetValueOrDefault(oppClan) ?? new BarClanMatchup() {
+                                ClanID = oppClan,
+                                ClanTag = validClan.Tag,
+                            };
+
+                            if (match.Won == true) {
+                                matchup.Wins += 1;
+                            } else {
+                                matchup.Losses += 1;
+                            }
+
+                            matchups[oppClan] = matchup;
+                        }
+                    }
+
+                    if (matchups.Count > 0) {
+                        embed.Description += $"### Clan rivals\n";
+
+                        List<BarClanMatchup> rivals = matchups.Select(iter => iter.Value)
+                            .OrderByDescending(iter => iter.Wins + iter.Losses)
+                            .Take(3).ToList();
+
+                        foreach (BarClanMatchup rival in rivals) {
+                            embed.Description += $"{rival.ClanTag}: {rival.Wins} / {rival.Losses} "
+                                + $"(WR {(rival.Wins / ((decimal)(rival.Wins + rival.Losses)) * 100m):F0}%)\n";
+                        }
+                    }
+                }
+
+                if (clan.Visible == false && clan.ForceVisible == false) {
+                    embed.Description += $"\n-# Gex does not think this is an actual clan, "
+                        + $"but rather a group of players that happen to have a name that looks similar to a clan tag\n";
+                }
+
+                builder.AddComponents(
+                    new DiscordLinkButtonComponent($"https://{_Instance.GetHost()}/clan/{clan.ID}", "View on Gex")
+                );
+            }
+
+            embed.WithFooter($"generated in {timer.ElapsedMilliseconds}ms");
+
+            builder.AddEmbed(embed);
+
+            await ctx.EditResponseAsync(builder);
+        }
+
+        /// <summary>
         ///     used to generate play stats for player lookups
         /// </summary>
         /// <param name="user"></param>
@@ -1696,6 +1833,75 @@ namespace gex.Code.Discord {
 
                 return opts;
             }
+
+        }
+
+        /// <summary>
+        ///     auto complete for clan tags (ids)
+        /// </summary>
+        public class ClanIdProvider : IAutocompleteProvider {
+
+            private const string CACHE_KEY = "Gex.Discord.ClanIdProvider.Data";
+
+            public async Task<IEnumerable<DiscordAutoCompleteChoice>> Provider(AutocompleteContext ctx) {
+                ILogger<ClanIdProvider> logger = ctx.Services.GetRequiredService<ILogger<ClanIdProvider>>();
+                IMemoryCache memoryCache = ctx.Services.GetRequiredService<IMemoryCache>();
+                BarClanDb clanDb = ctx.Services.GetRequiredService<BarClanDb>();
+
+                using CancellationTokenSource cts = new(TimeSpan.FromSeconds(10));
+
+                string value = ctx.OptionValue.ToString() ?? "";
+
+                try {
+                    List<DiscordAutoCompleteChoice> choices = await _GetChoices(memoryCache, clanDb, logger);
+
+                    List<DiscordAutoCompleteChoice> matches = choices.Where(iter => {
+                        return iter.Name.ToLower().Contains(value);
+                    }).ToList();
+
+                    if (matches.Count > 25) {
+                        return matches[..25];
+                    }
+                    return matches;
+                } catch (Exception ex) {
+                    logger.LogError(ex, "failed to provide clan ids");
+                    return [];
+                }
+            }
+
+            private async Task<List<DiscordAutoCompleteChoice>> _GetChoices(IMemoryCache cache,
+                BarClanDb clanDb, ILogger<ClanIdProvider> logger) {
+
+                using CancellationTokenSource cts = new(TimeSpan.FromSeconds(5));
+
+                if (cache.TryGetValue(CACHE_KEY, out List<DiscordAutoCompleteChoice>? opts) == false || opts == null) {
+                    List<BarClan> clans = await clanDb.GetAll(cts.Token);
+                    opts = clans.Where(iter => {
+                        return iter.Visible || iter.ForceVisible;
+                    }).OrderByDescending(iter => {
+                        return iter.MedianSkill;
+                    }).Select(iter => {
+                        return new DiscordAutoCompleteChoice(iter.ID, iter.Tag);
+                    }).ToList();
+
+                    cache.Set(CACHE_KEY, opts, new MemoryCacheEntryOptions() {
+                        SlidingExpiration = TimeSpan.FromMinutes(30)
+                    });
+                }
+
+                return opts;
+            }
+        }
+
+        private class BarClanMatchup {
+
+            public string ClanID { get; set; } = "";
+
+            public string ClanTag { get; set; } = "";
+
+            public int Wins { get; set; }
+
+            public int Losses { get; set; }
 
         }
 

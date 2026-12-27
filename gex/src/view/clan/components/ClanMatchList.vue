@@ -36,6 +36,10 @@
                 <b>Gamemode</b>
             </a-header>
 
+            <a-filter field="gamemode" type="number" method="dropdown" :source="source.gamemode"
+                :conditions="[ 'equals' ]">
+            </a-filter>
+
             <a-body v-slot="entry">
                 {{ entry.gamemode | gamemode }}
             </a-body>
@@ -47,11 +51,16 @@
             </a-header>
 
             <a-body v-slot="entry">
-                <span v-if="entry.won == true" class="text-win">
-                    Won
+                <span v-if="entry.gamemode != 1">
+                    <span v-if="entry.won == true" class="text-win">
+                        Won
+                    </span>
+                    <span v-else class="text-loss">
+                        Loss
+                    </span>
                 </span>
-                <span v-else class="text-loss">
-                    Loss
+                <span v-else class="text-muted" title="This game is a duel between two clan members">
+                    --
                 </span>
             </a-body>
         </a-col>
@@ -97,12 +106,13 @@
 
 <script lang="ts">
     import Vue, { PropType } from "vue";
-
     import { Loading } from "Loading";
 
     import { BarClanMatchView } from "../common";
 
     import ATable, { ABody, AFilter, AFooter, AHeader, ACol } from "components/ATable";
+
+    import { GamemodeUtil } from "util/Gamemode";
 
     import "filters/MomentFilter";
     import "filters/TimeAgoFilter";
@@ -113,6 +123,21 @@
     export const ClanMatchList = Vue.extend({
         props: {
             matches: { type: Object as PropType<Loading<BarClanMatchView[]>>, required: true }
+        },
+
+        computed: {
+            source: function() {
+                return {
+                    gamemode: [
+                        { key: "All", value: null },
+                        { key: "Duel", value: GamemodeUtil.DUEL },
+                        { key: "Small team", value: GamemodeUtil.SMALL_TEAM },
+                        { key: "Large team", value: GamemodeUtil.LARGE_TEAM },
+                        { key: "FFA", value: GamemodeUtil.FFA },
+                        { key: "Team FFA", value: GamemodeUtil.TEAM_FFA }
+                    ]
+                }
+            }
         },
 
         components: {

@@ -44,6 +44,9 @@ export class Common {
             const key = [...match.memberIDs].sort((a, b) => a - b).join(".");
 
             const members: BasicBarUser[] = clan.memberUsers.filter(iter => match.memberIDs.indexOf(iter.userID) > -1);
+            if (members.length <= 1) {
+                continue;
+            }
 
             const entry: ClanPairing = map.get(key) ?? {
                 key: key,
