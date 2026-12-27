@@ -14,7 +14,7 @@ namespace gex.Common.Services {
         /// </summary>
         private static readonly List<string?> ALLOWED_VARS = [
             "ipairs", "math", "string", "table", "tonumber",
-            "tostring", "type", "unpack", "pack", "next", "pairs"
+            "tostring", "type", "unpack", "pack", "next", "pairs", "setmetatable",
         ];
 
         public LuaRunner(ILogger<LuaRunner> logger) {

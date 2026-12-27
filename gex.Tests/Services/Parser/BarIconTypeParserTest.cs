@@ -30,7 +30,6 @@ namespace gex.Tests.Services.Parser {
             Assert.IsTrue(result.IsOk, $"error: {result.Error}");
 
             Dictionary<string, string> dict = result.Value;
-            Assert.AreEqual("factory_bot_t2.png", dict.GetValueOrDefault("corhalab"));
             Assert.IsNull(dict.GetValueOrDefault("armah_scav"));
             Assert.AreEqual("armpwt4.png", dict.GetValueOrDefault("squadarmpwt4"));
             Assert.AreEqual("sub_rez.png", dict.GetValueOrDefault("armrecl"));

@@ -1319,6 +1319,10 @@ namespace gex.Code.Discord {
                         }
 
                         foreach (string oppClan in match.OpponentClans) {
+                            if (oppClan == clan.ID) {
+                                continue;
+                            }
+
                             // skip clans that don't actually exist
                             BarClan? validClan = validClansDict.GetValueOrDefault(oppClan);
                             if (validClan == null || (validClan.Visible == false && validClan.ForceVisible == false)) {
