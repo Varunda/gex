@@ -37,63 +37,44 @@ for uDefID, uDef in pairs(UnitDefs) do
 	end
 end
 
-function writeJson(action, data, includeFrame)
-    file = io.open("./LuaUI/Config/actions.json", "a")
-    io.output(file)
+local actionsFile
 
-    writeJsonRaw(action, data, includeFrame)
-
-    io.flush()
-    io.close()
-end
-
-function writeJsonRaw(action, data, includeFrame)
-    io.write("{\"action\":\"")
-    io.write(action)
-    io.write("\"")
-
-    if (includeFrame ~= false) then
-		io.write(",\"frame\":")
-		io.write(frame)
+local function writeJson(action, data, includeFrame)
+    if not actionsFile then
+        return
     end
 
-    if (#data > 0) then
-        io.write(",")
+    actionsFile:write('{"action":"', action, '"')
+
+    if (includeFrame ~= false) then
+        actionsFile:write(',"frame":', frame)
     end
 
     for i=1,#data do
         local iter = data[i]
-        io.write("\"")
-        io.write(iter[1])
-        io.write("\":")
+        actionsFile:write(',"', iter[1], '":')
         if (type(iter[2]) == "string") then
-            io.write("\"")
             local v = (iter[2] or "null"):gsub("\"", "\\\"")
-            io.write(v)
-            io.write("\"")
+            actionsFile:write('"', v, '"')
         elseif (type(iter[2]) == "boolean") then
             if (iter[2] == true) then
-                io.write("true")
+                actionsFile:write("true")
             else
-                io.write("false")
+                actionsFile:write("false")
             end
         elseif (type(iter[2]) == "number") then
             if (iter[2] ~= iter[2]) then
-                io.write("\"NaN\"")
+                actionsFile:write("\"NaN\"")
             elseif (iter[2] == inf or iter[2] == math.huge) then
-                io.write("\"Infinity\"")
+                actionsFile:write("\"Infinity\"")
             else
-                io.write(iter[2] or "null")
+                actionsFile:write(iter[2] or "null")
             end
         else
-            io.write(iter[2] or "null")
-        end
-
-        if (i < #data) then
-            io.write(",")
+            actionsFile:write(iter[2] or "null")
         end
     end
-    io.write("}\n")
+    actionsFile:write("}\n")
 end
 
 function widget:GetInfo()
@@ -328,6 +309,10 @@ function widget:GameFrame(n)
 
     -- every 20 second
     if (frame % 600 == 0) then
+        -- Make the log visible through each progress report without flushing every event.
+        if actionsFile then
+            assert(actionsFile:flush())
+        end
         Spring.Echo("[Gex] on frame " .. frame)
     end
 
@@ -424,6 +409,9 @@ function widget:GameOver(winningAllyTeams)
         SendUnitPositions()
     end
 
+    if actionsFile then
+        assert(actionsFile:flush())
+    end
     Spring.Echo("[Gex] game over, force quitting")
     Spring.SendCommands("quitforce")
 end
@@ -824,9 +812,8 @@ function widget:Initialize()
     -- https://github.com/beyond-all-reason/Beyond-All-Reason/blob/fa2cd41dd049ac9cda9422e4860a7b2d8e39efa6/luarules/gadgets/dev_replay_data.lua#L3
     widgetHandler:RegisterGlobal("UnitDamagedReplay", UnitDamagedReplay);
 
-    file = io.open("./LuaUI/Config/actions.json", "w")
-    io.output(file)
-    io.write("{\"action\":\"init\",\"frame\":0,\"version\":1}\n")
+    actionsFile = assert(io.open("./LuaUI/Config/actions.json", "w"))
+    actionsFile:write("{\"action\":\"init\",\"frame\":0,\"version\":1}\n")
 
 	for k,v in pairs(UnitDefs) do
         -- all the number and string props (not tables or bools i guess?)
@@ -855,7 +842,7 @@ function widget:Initialize()
         -- "losHeight":40,"trackStretch":1,"maxHeightDif":15.354561805725,"wreckName":"armaak_dead","height":30,"idleAutoHeal":2.5,"power":613.33331298828,
         -- "armorType":12,"losRadius":400,"cost":613.33331298828,"translatedHumanName":"Archangel","translatedTooltip":"Advanced Amphibious Anti-Air Bot"
         -- }
-        writeJsonRaw("unit_def", {
+        writeJson("unit_def", {
             -- basic stuff
             { "defID", k },
             { "defName", v.name },
@@ -916,8 +903,7 @@ function widget:Initialize()
 			UNIT_DEF_BUILD_POWER[k] = v.buildSpeed
         end
 	end
-    io.flush()
-    io.close(file)
+    assert(actionsFile:flush())
 
     Spring.SendCommands(
         "setmaxspeed 9999", "setminspeed 9999", "hideinterface"
@@ -927,10 +913,16 @@ function widget:Initialize()
 end
 
 function widget:Shutdown()
+    if not actionsFile then
+        return
+    end
+
     Spring.Echo("done!")
     writeJson("shutdown", {
         { "done", "done" }
     })
 
+    assert(actionsFile:close())
+    actionsFile = nil
     widgetHandler:DeregisterGlobal("UnitDamagedReplay");
 end
