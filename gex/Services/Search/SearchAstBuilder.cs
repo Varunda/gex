@@ -87,31 +87,21 @@ namespace gex.Services.Search {
                     // which will create two FIELD nodes, player=alice & player=beth
                     if (previousFieldOp != null && previousFieldName != null && tokens.PeekNext()?.Type != SearchTokenType.OPERATOR) {
                         op = previousFieldOp;
-
-                        if (stack.Peek().Type == SearchNodeType.NOT) {
-                            op = new SearchToken(SearchTokenType.OPERATOR, OperatorNegations.GetValueOrDefault(previousFieldOp.Value)
-                                ?? throw new SearchAstParseException(iter, $"missing negation for operator '{op.Value}' (only !, =, [ and ] have negations)")
-                            );
-                            stack.Pop();
-                        }
-
                         value = iter;
                         name = previousFieldName;
 
                         _Logger.LogTrace($"using implicit field name [field name={name.Value}] [field value={value.Value}]");
                     } else if (tokens.PeekNext()?.Type == SearchTokenType.NOT || tokens.PeekNext()?.Type == SearchTokenType.OPERATOR) {
                         bool negateOperator = tokens.PeekNext()!.Type == SearchTokenType.NOT;
-                        if (negateOperator) {
+                        if (negateOperator == true) {
                             _Logger.LogTrace($"next token is a NOT, getting it out of the stream, and negating the next OPERATOR");
                             tokens.GetNext();
                         }
 
                         op = tokens.GetNext() ?? throw new SearchAstParseException(iter, $"failed to get OPERATOR token from next token");
                         if (negateOperator == true) {
-                            op.Value = new string(
-                                OperatorNegations.GetValueOrDefault(op.Value)
-                                ?? throw new SearchAstParseException(iter, $"missing negation for operator '{op.Value}' (only !, =, [ and ] have negations)")
-                            );
+                            op.Value = OperatorNegations.GetValueOrDefault(op.Value)
+                                ?? throw new SearchAstParseException(iter, $"missing negation for operator '{op.Value}' (only !, =, [ and ] have negations)");
                         }
 
                         if (op.Value == ":") {
@@ -193,6 +183,13 @@ namespace gex.Services.Search {
 
                     if (op.Value == ":") {
                         op.Value = SearchOp.EQ;
+                    }
+
+                    if (stack.Peek().Type == SearchNodeType.NOT) {
+                        op = new SearchToken(SearchTokenType.OPERATOR, OperatorNegations.GetValueOrDefault(previousFieldOp.Value)
+                            ?? throw new SearchAstParseException(iter, $"missing negation for operator '{op.Value}' (only !, =, [ and ] have negations)")
+                        );
+                        stack.Pop();
                     }
 
                     SearchNode field = _c(

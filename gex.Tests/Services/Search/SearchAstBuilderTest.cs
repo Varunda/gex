@@ -755,7 +755,7 @@ namespace gex.Tests.Services.Search {
         }
 
         /// <summary>
-        ///     ensure an AND followed by an OR parses
+        ///     ensure an OR followed by an AND parses
         /// </summary>
         [TestMethod]
         public void Test_BasicField_OrThenAnd() {
@@ -853,7 +853,7 @@ namespace gex.Tests.Services.Search {
         }
 
         /// <summary>
-        ///     ensure a grouped AND followed by an OR parses
+        ///     ensure a grouped OR followed by an AND parses
         /// </summary>
         [TestMethod]
         public void Test_GroupedAnd_Then_Or() {
@@ -899,6 +899,33 @@ namespace gex.Tests.Services.Search {
                             (node) => _CheckNode(node, SearchNodeType.FIELD_OP, SearchOp.EQ),
                             (node) => _CheckNode(node, SearchNodeType.FIELD_VALUE, "small"),
                         ]),
+                    ]),
+                ]
+            );
+        }
+
+        /// <summary>
+        ///     test NOT before a field name
+        /// </summary>
+        [TestMethod]
+        public void Test_Not_BeforeFieldName_SingleField() {
+            // -engine=105
+            List<SearchToken> tokens = [
+                new SearchToken(SearchTokenType.NOT, "!"),
+                new SearchToken(SearchTokenType.WORD, "engine"),
+                new SearchToken(SearchTokenType.OPERATOR, "="),
+                new SearchToken(SearchTokenType.WORD, "105"),
+            ];
+
+            SearchAst ast = _a(tokens);
+
+            _CheckNodeTree(ast.Root,
+                SearchNodeType.AND,
+                [
+                    (node) => _CheckNodeTree(node, SearchNodeType.BASIC_FIELD, [
+                        (node) => _CheckNode(node, SearchNodeType.FIELD_NAME, "engine"),
+                        (node) => _CheckNode(node, SearchNodeType.FIELD_OP, SearchOp.NOT),
+                        (node) => _CheckNode(node, SearchNodeType.FIELD_VALUE, "105"),
                     ]),
                 ]
             );
@@ -1232,6 +1259,76 @@ namespace gex.Tests.Services.Search {
         }
 
         /// <summary>
+        ///     test combining operators for greater than or equal
+        /// </summary>
+        [TestMethod]
+        public void Test_Query_ComplexField_ThenMap_ThenNegatedPlayer() {
+            List<SearchToken> tokens = [
+                new SearchToken(SearchTokenType.WORD, "player"),
+                new SearchToken(SearchTokenType.PARAMETERS_START, "("),
+                new SearchToken(SearchTokenType.WORD, "position"),
+                new SearchToken(SearchTokenType.OPERATOR, ":"),
+                new SearchToken(SearchTokenType.WORD, "second front"),
+                new SearchToken(SearchTokenType.WORD, "skill"),
+                new SearchToken(SearchTokenType.OPERATOR, ">"),
+                new SearchToken(SearchTokenType.WORD, "50"),
+                new SearchToken(SearchTokenType.WORD, "won"),
+                new SearchToken(SearchTokenType.OPERATOR, ":"),
+                new SearchToken(SearchTokenType.WORD, "true"),
+                new SearchToken(SearchTokenType.PARAMETERS_END, ")"),
+                new SearchToken(SearchTokenType.WORD, "map"),
+                new SearchToken(SearchTokenType.OPERATOR, ":"),
+                new SearchToken(SearchTokenType.WORD, "supreme"),
+                new SearchToken(SearchTokenType.NOT, "-"),
+                new SearchToken(SearchTokenType.WORD, "player"),
+                new SearchToken(SearchTokenType.OPERATOR, ":"),
+                new SearchToken(SearchTokenType.WORD, "alice"),
+            ];
+
+            // player=(position:"second front" skill>50 won:true) map:supreme -player:alice
+            SearchAst ast1 = _a(tokens);
+            _CheckNodeTree(ast1.Root, SearchNodeType.AND, [
+                (node) => _CheckNodeTree(node, SearchNodeType.COMPLEX_FIELD, [
+                    (node) => _CheckNode(node, SearchNodeType.FIELD_NAME, "player"),
+                    (node) => _CheckNode(node, SearchNodeType.FIELD_OP, SearchOp.EQ),
+                    (node) => _CheckNodeTree(node, SearchNodeType.FIELD_VALUE, [
+                        (node) => _CheckNodeTree(node, SearchNodeType.AND, [
+                            (node) => _CheckNodeTree(node, SearchNodeType.BASIC_FIELD, [
+                                (node) => _CheckNode(node, SearchNodeType.FIELD_NAME, "position"),
+                                (node) => _CheckNode(node, SearchNodeType.FIELD_OP, SearchOp.EQ),
+                                (node) => _CheckNode(node, SearchNodeType.FIELD_VALUE, "second front"),
+                            ]),
+                            (node) => _CheckNodeTree(node, SearchNodeType.BASIC_FIELD, [
+                                (node) => _CheckNode(node, SearchNodeType.FIELD_NAME, "skill"),
+                                (node) => _CheckNode(node, SearchNodeType.FIELD_OP, SearchOp.GT),
+                                (node) => _CheckNode(node, SearchNodeType.FIELD_VALUE, "50"),
+                            ]),
+                            (node) => _CheckNodeTree(node, SearchNodeType.BASIC_FIELD, [
+                                (node) => _CheckNode(node, SearchNodeType.FIELD_NAME, "won"),
+                                (node) => _CheckNode(node, SearchNodeType.FIELD_OP, SearchOp.EQ),
+                                (node) => _CheckNode(node, SearchNodeType.FIELD_VALUE, "true"),
+                            ]),
+                        ])
+                    ]),
+                ]),
+
+                // map:supreme
+                (node) => _CheckNodeTree(node, SearchNodeType.COMPLEX_FIELD, [
+                    (node) => _CheckNode(node, SearchNodeType.FIELD_NAME, "map"),
+                    (node) => _CheckNode(node, SearchNodeType.FIELD_OP, SearchOp.EQ),
+                    (node) => _CheckNode(node, SearchNodeType.FIELD_VALUE, "supreme"),
+                ]),
+
+                // -player:alice
+                (node) => _CheckNodeTree(node, SearchNodeType.COMPLEX_FIELD, [
+                    (node) => _CheckNode(node, SearchNodeType.FIELD_NAME, "player"),
+                    (node) => _CheckNode(node, SearchNodeType.FIELD_OP, SearchOp.NOT),
+                    (node) => _CheckNode(node, SearchNodeType.FIELD_VALUE, "alice"),
+                ]),
+            ]);
+        }
+
+        /// <summary>
         ///     test valid operator combinations that they parse correctly, NOT that they produce the correct combined operator
         /// </summary>
         [TestMethod]
@@ -1419,7 +1516,6 @@ namespace gex.Tests.Services.Search {
             SearchAst ast4 = _a(tokens);
             _CheckNodeTree(ast4.Root, SearchNodeType.AND, children);
         }
-
 
         ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
         // Tests that throw
