@@ -86,7 +86,8 @@ namespace gex.Common.Code {
             }
 
             public override void SetValue(IDbDataParameter parameter, List<string>? value) {
-                throw new NotImplementedException();
+                parameter.DbType = DbType.Object;
+                parameter.Value = value;
             }
         }
 
