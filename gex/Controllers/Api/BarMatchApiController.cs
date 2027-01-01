@@ -223,6 +223,9 @@ namespace gex.Controllers.Api {
             if (includePlayers == false) { ret.Players = []; }
             if (includeChat == false) { ret.ChatMessages = []; }
             if (includeSpectators == false) { ret.Spectators = []; }
+            if (includeCommands == false && includeSelfDCommands == false) { ret.Commands = []; }
+            if (includeMapDraws == false && includeLabeledPings == false) { ret.MapDraws = []; }
+            if (includeTeamDeaths == false) { ret.TeamDeaths = []; }
 
             ret.MapData = await _BarMapRepository.GetByFileName(match.MapName, cancel);
             if (ret.MapData != null && ret.StartSpotVersion != null) {
